@@ -9,7 +9,7 @@ return(
     <TextInput placeholder="Digite login..."style={styles.textInput}/>
     <TextInput placeholder="Digite Senha..." style={styles.SenhaInput}/>
     <TouchableOpacity style={styles.button}
-      onPress={ () => navigation.navigate('welcome')}
+      onPress={ () => navigation.navigate('Home')}
     >
       <Text style={styles.acesso}>Acessar</Text>
     </TouchableOpacity>
