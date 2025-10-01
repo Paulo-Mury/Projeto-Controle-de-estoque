@@ -41,9 +41,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#38a69d',
     alignItems: 'center',
     justifyContent:'center',
+<<<<<<< HEAD
     width: 100,
     height: 100,
    }, 
+=======
+   },
+>>>>>>> 0d5ac06f8613e704775fcda47bf59cae6cfb6678
 
    title:{
     flex:1,
@@ -55,15 +59,16 @@ const styles = StyleSheet.create({
    },
 
    text:{
-   fontSize:24,
-   fontWeight:'bold',
-   marginTop:28,
-   marginBottom:12,
+    fontSize:24,
+    fontWeight:'bold',
+    marginTop:28,
+    marginBottom:12,
    },
 
    login:{
-   color:"#a1a1a1",
+    color:"#a1a1a1",
    },
+<<<<<<< HEAD
    
    button:{
    position: 'absolute',
@@ -75,11 +80,24 @@ const styles = StyleSheet.create({
    bottom: '20%',
    alignItems:'center',
    justifyContent:'center',
+=======
+
+   button:{
+    position: 'absolute',
+    backgroundColor:'#38a69d',
+    borderRadius: 50,
+    paddingVertical: 8,
+    width: '60%',
+    alignSelf: 'center',
+    bottom: '15%',
+    alignItems:'center',
+    justifyContent:'center',
+>>>>>>> 0d5ac06f8613e704775fcda47bf59cae6cfb6678
    },
 
    acesso:{
-   fontSize:18,
-   color: '#fff',
-   fontweight:'bold',
+    fontSize:18,
+    color: '#fff',
+    fontweight:'bold',
    },
 })

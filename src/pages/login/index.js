@@ -16,6 +16,19 @@ return(
     >
       <Text style={styles.acesso}>Acessar</Text>
     </TouchableOpacity>
+
+    <TouchableOpacity style={styles.cadastro}
+      onPress={ () => navigation.navigate('')} //Colocar a pagina de cadastro aqui
+    >
+      <Text style={styles.cadastro}>Não tem conta? Crie aqui</Text>
+    </TouchableOpacity>
+    
+    <TouchableOpacity style={styles.esqueceu}
+      onPress={ () => navigation.navigate('')} //Colocar a pagina de esqueceu a senha aqui 
+    >
+      <Text style={styles.esqueceu}>Esqueceu a senha?</Text>
+    </TouchableOpacity>
+    
 </View>
 );
 }
@@ -23,18 +36,19 @@ return(
 const styles = StyleSheet.create({
     container:{
       flex: 1,
-      justifyContent: "center",
-      alignItems: "center"
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: "#38a69d"
     },
     Text:{
       fontSize: 20,
-      fontWeight: "bold",
+      fontWeight: 'bold',
       marginBottom: 10
     },
     textInput:{
-      width: "90%",
+      width: '90%',
       height:40,
-      backgroundColor: "#ffffffff",
+      backgroundColor: '#ffffffff',
       borderRadius:20,
       paddingLeft:20,
       marginTop:10,
@@ -50,13 +64,11 @@ const styles = StyleSheet.create({
       color: '#080000ff'
     },
     button:{
-      marginTop:170,
-      backgroundColor:'#38a69d',
+      marginTop:10,
+      backgroundColor:'#000000ff',
       borderRadius: 50,
       paddingVertical: 8,
       width: '60%',
-      alignSelf: 'center',
-      bottom: '15%',
       alignItems:'center',
     },
     acesso:{
@@ -64,4 +76,12 @@ const styles = StyleSheet.create({
       color: '#fff',
       fontweight:'bold',
     },
+    esqueceu:{
+      marginTop:5,
+      color:'#ffffff',
+    },
+    cadastro:{
+      marginTop:10,
+      color:'#ffffff',
+    }
 })
