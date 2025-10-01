@@ -8,7 +8,7 @@ export default function welcome() {
    const navigation = useNavigation();
 
 return(
- <View style={styles.container}>
+ <View style={styles.container}>'"'
     <View style={styles.image}>
       <Animatable.Image
          animation="flipInY"
