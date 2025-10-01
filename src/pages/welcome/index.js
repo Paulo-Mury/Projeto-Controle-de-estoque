@@ -1,5 +1,5 @@
 import React, { use } from "react";
-import {View, Text, StyleSheet, Image, TouchableOpacity} from 'react-native';
+import {View, Text, StyleSheet, TouchableOpacity} from 'react-native';
 import * as Animatable from 'react-native-animatable'
 
 import { useNavigation } from '@react-navigation/native'
@@ -8,11 +8,11 @@ export default function welcome() {
    const navigation = useNavigation();
 
 return(
- <View style={styles.container}>'"'
+ <View style={styles.container}>
     <View style={styles.image}>
       <Animatable.Image
          animation="flipInY"
-         source={require('../../assests/log.png')}
+         source={require('../../assests/logo.png')}
          style={{width: "100%" }}
          resizemode="contain"
       />

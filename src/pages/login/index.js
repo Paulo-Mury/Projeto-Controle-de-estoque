@@ -1,10 +1,64 @@
 import React from "react";
-import {View, Text, StyleSheet, image} from 'react-native';
+import {View, Text, StyleSheet, TextInput, TouchableOpacity} from 'react-native';
 
 export default function login(){
 return(
-  <View>
-   <Text>Tela de Login</Text>
+  <View style={styles.container}>
+   <Text style={styles.Text}>Login</Text>
+
+    <TextInput placeholder="Digite login..."style={styles.textInput}/>
+    <TextInput placeholder="Digite Senha..." style={styles.SenhaInput}/>
+    <TouchableOpacity style={styles.button}
+      onPress={ () => navigation.navigate('home')}
+    >
+      <Text style={styles.acesso}>Acessar</Text>
+    </TouchableOpacity>
 </View>
 );
 }
+
+const styles = StyleSheet.create({
+    container:{
+      flex: 1,
+      justifyContent: "center",
+      alignItems: "center"
+    },
+    Text:{
+      fontSize: 20,
+      fontWeight: "bold",
+      marginBottom: 10
+    },
+    textInput:{
+      width: "90%",
+      height:40,
+      backgroundColor: "#ffffffff",
+      borderRadius:20,
+      paddingLeft:20,
+      marginTop:10,
+      color: '#000000ff'
+    },
+    SenhaInput:{
+      width: '90%',
+      height:40,
+      backgroundColor: '#fcfcfcff',
+      borderRadius:20,
+      paddingLeft:20,
+      marginTop:10,
+      color: '#080000ff'
+    },
+    button:{
+      marginTop:170,
+      backgroundColor:'#38a69d',
+      borderRadius: 50,
+      paddingVertical: 8,
+      width: '60%',
+      alignSelf: 'center',
+      bottom: '15%',
+      alignItems:'center',
+    },
+    acesso:{
+      fontSize:18,
+      color: '#fff',
+      fontweight:'bold',
+    },
+})
