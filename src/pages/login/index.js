@@ -4,7 +4,9 @@ import {View, Text, StyleSheet, image} from 'react-native';
 export default function login(){
 return(
   <View>
-   <Text>Tela de Login</Text>
+   <Text>Tela de Incial de login</Text>
 </View>
 );
 }
+
+const styles = StyleSheet.create({});
