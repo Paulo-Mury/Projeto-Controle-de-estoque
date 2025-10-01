@@ -24,7 +24,8 @@ const styles = StyleSheet.create({
     container:{
       flex: 1,
       justifyContent: "center",
-      alignItems: "center"
+      alignItems: "center",
+      backgroundColor: "#38a69d"
     },
     Text:{
       fontSize: 20,
@@ -50,14 +51,12 @@ const styles = StyleSheet.create({
       color: '#080000ff'
     },
     button:{
-      marginTop:170,
-      backgroundColor:'#38a69d',
+      marginTop:10,
+      backgroundColor:'#000000ff',
       borderRadius: 50,
       paddingVertical: 8,
       width: '60%',
-      alignSelf: 'center',
-      bottom: '15%',
-      alignItems:'center',
+      alignItems:'center'
     },
     acesso:{
       fontSize:18,
