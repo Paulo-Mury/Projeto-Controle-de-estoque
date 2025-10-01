@@ -12,9 +12,7 @@ return(
     <View style={styles.image}>
       <Animatable.Image
          animation="flipInY"
-         source={require('../../assests/logo.png')}
-         style={{width: "100%" }}
-         resizemode="contain"
+         source={require('../../assests/logo1.png')}
       />
     </View>
 
@@ -37,29 +35,36 @@ const styles = StyleSheet.create({
     flex:1,
     backgroundColor: '#38a69d',
    },
+
    image:{
-   flex:2,
-   backgroundColor: '#38a69d',
-   alignItems: 'center',
-   justifyContent:'center',
-   },
+    flex:2,
+    backgroundColor: '#38a69d',
+    alignItems: 'center',
+    justifyContent:'center',
+    width: 100,
+    height: 100,
+   }, 
+
    title:{
-   flex:1,
-   backgroundColor:"#fff",
-   borderTopLeftRadius:25,
-   borderTopRightRadius:25,
-   paddingStart:"5%",
-   paddingEnd:'5%',
+    flex:1,
+    backgroundColor:"#fff",
+    borderTopLeftRadius:25,
+    borderTopRightRadius:25,
+    paddingStart:"5%",
+    paddingEnd:'5%',
    },
+
    text:{
    fontSize:24,
    fontWeight:'bold',
    marginTop:28,
    marginBottom:12,
    },
+
    login:{
    color:"#a1a1a1",
    },
+   
    button:{
    position: 'absolute',
    backgroundColor:'#38a69d',
@@ -67,10 +72,11 @@ const styles = StyleSheet.create({
    paddingVertical: 8,
    width: '60%',
    alignSelf: 'center',
-   bottom: '15%',
+   bottom: '20%',
    alignItems:'center',
    justifyContent:'center',
    },
+
    acesso:{
    fontSize:18,
    color: '#fff',
