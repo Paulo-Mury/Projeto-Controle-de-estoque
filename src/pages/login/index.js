@@ -1,7 +1,11 @@
-import React from "react";
+import React, { use } from "react";
 import {View, Text, StyleSheet, TextInput, TouchableOpacity} from 'react-native';
 
+import { useNavigation } from '@react-navigation/native'
+
 export default function login(){
+  const navigation = useNavigation();
+  
 return(
   <View style={styles.container}>
    <Text style={styles.Text}>Login</Text>
