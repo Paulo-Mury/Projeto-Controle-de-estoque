@@ -4,14 +4,13 @@ import {View, Text, StyleSheet, TextInput, TouchableOpacity} from 'react-native'
 import { useNavigation } from '@react-navigation/native'
 
 export default function login(){
-  const navigation = useNavigation();
-  
+   const navigation = useNavigation();
 return(
   <View style={styles.container}>
    <Text style={styles.Text}>Login</Text>
 
-    <TextInput placeholder="Digite login..."placeholderTextColor={"#5e5e5eff"}style={styles.textInput}/>
-    <TextInput placeholder="Digite Senha..."placeholderTextColor={"#5e5e5eff"} style={styles.SenhaInput}/>
+    <TextInput placeholder="Digite login..."style={styles.textInput}/>
+    <TextInput placeholder="Digite Senha..." style={styles.SenhaInput}/>
     <TouchableOpacity style={styles.button}
       onPress={ () => navigation.navigate('home')}
     >
