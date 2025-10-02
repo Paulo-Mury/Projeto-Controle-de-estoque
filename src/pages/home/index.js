@@ -157,7 +157,7 @@ return(
 const styles = StyleSheet.create({
 
   container: {
-    backgroundColor:'#38a69dff',
+    backgroundColor:'#f9fcfcff',
     flex:1,
   },
   controle:{

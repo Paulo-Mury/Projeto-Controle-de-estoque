@@ -13,11 +13,12 @@ return(
       <Animatable.Image
          animation="flipInY"
          source={require('../../assests/logo1.png')}
+         style={{ width: 300, height: 300, resizeMode: 'contain' }}
       />
     </View>
 
     <Animatable.View delay={600} animation="fadeInUp" style={styles.title}>
-      <Text style={styles.text}>Gerencie os produtos da sua empresa de qualuer lugar!</Text>
+      <Text style={styles.text}>Gerencie os produtos da sua empresa de qualquer lugar!</Text>
       <Text style={styles.login}>Faça login para começar</Text>
     
     <TouchableOpacity style={styles.button}
@@ -40,8 +41,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#38a69d',
     alignItems: 'center',
     justifyContent:'center',
-    width: 100,
-    height: 100,
    }, 
    title:{
     flex: 1,
