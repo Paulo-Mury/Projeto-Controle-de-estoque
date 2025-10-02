@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     justifyContent:'space-between',
     margin: 5,
     alignContent:'center',
-    width: 50,
+    gap:10,
   },
   
 })
