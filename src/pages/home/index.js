@@ -5,9 +5,6 @@ export default function home(){
 return(
 
   <ScrollView style={styles.container}>
-    <View style={styles.tudo}>
-      <Text style={styles.title} >Home</Text>
-    </View>
     <View style={styles.containerProdutos}>
       <Image style={styles.controle}
       source={require('../../assests/controle.png')}/>
