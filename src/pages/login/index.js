@@ -16,19 +16,13 @@ return(
     >
       <Text style={styles.acesso}>Acessar</Text>
     </TouchableOpacity>
-
-    <TouchableOpacity style={styles.cadastro}
-      onPress={ () => navigation.navigate('')} //Colocar a pagina de cadastro aqui
-    >
-      <Text style={styles.cadastro}>Não tem conta? Crie aqui</Text>
-    </TouchableOpacity>
     
     <TouchableOpacity style={styles.esqueceu}
       onPress={ () => navigation.navigate('')} //Colocar a pagina de esqueceu a senha aqui 
     >
       <Text style={styles.esqueceu}>Esqueceu a senha?</Text>
     </TouchableOpacity>
-    
+
   </View>
 );
 }
@@ -80,8 +74,4 @@ const styles = StyleSheet.create({
       marginTop:5,
       color:'#ffffff',
     },
-    cadastro:{
-      marginTop:10,
-      color:'#ffffff',
-    }
 })
