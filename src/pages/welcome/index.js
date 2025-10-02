@@ -44,14 +44,13 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
    }, 
-
    title:{
-    flex:1,
-    backgroundColor:"#fff",
-    borderTopLeftRadius:25,
-    borderTopRightRadius:25,
-    paddingStart:"5%",
-    paddingEnd:'5%',
+    flex: 1,
+    backgroundColor: "#fff",
+    borderTopLeftRadius: 25,
+    borderTopRightRadius :25,
+    paddingStart: "5%",
+    paddingEnd: '5%',
    },
 
    text:{
@@ -78,7 +77,7 @@ const styles = StyleSheet.create({
    },
 
    acesso:{
-    fontSize:18,
+    fontSize: 18,
     color: '#fff',
     fontweight:'bold',
    },
