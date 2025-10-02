@@ -1,229 +1,164 @@
-import React from "react";
-import {View, Text, StyleSheet, Image, ScrollView} from 'react-native';
+import React, { useState } from "react";
+import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity } from 'react-native';
 
-export default function home(){
-return(
+export default function Home() {
+  // estado para cada produto
+  const [quantidades, setQuantidades] = useState({
+    portao: 0,
+    dome: 0,
+    camera: 0,
+    cvr32: 0,
+  });
 
-  <ScrollView style={styles.container}>
-    <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/controle.png')}/>
-      <Text style={styles.textc}>Controle De Portão</Text>
+  // funções para incrementar e decrementar
+  const adicionar = (produto) => {
+    setQuantidades({ ...quantidades, [produto]: quantidades[produto] + 1 });
+  };
+
+  const remover = (produto) => {
+    setQuantidades({ ...quantidades, [produto]: Math.max(0, quantidades[produto] - 1) });
+  };
+
+  return (
+    <ScrollView style={styles.container}>
+      {/* Produto 1 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assests/controle.png')} />
+        <Text style={styles.textc}>Controle</Text>
         <Text style={styles.Preco}>R$70,00</Text>
-      
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-   
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/camdome.png')}/>
-      <Text style={styles.textc}>Câmera Dome</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
 
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('portao')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
 
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/camera.jpg')}/>
-      <Text style={styles.textc}>Câmera</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
+          <Text style={styles.quantidade}>{quantidades.portao}</Text>
 
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/cvr32canais.webp')}/>
-      <Text style={styles.textc}>cvr32 canais</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/motorbasculante.webp')}/>
-      <Text style={styles.textc}>Motor basculante</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/tdm i 300.jpg')}/>
-      <Text style={styles.textc}>Tdm i 300</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/tdm i 300.jpg')}/>
-      <Text style={styles.textc}>Tdm i 300</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-      
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/tdm i 300.jpg')}/>
-      <Text style={styles.textc}>Tdm i 300</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/tdm i 300.jpg')}/>
-      <Text style={styles.textc}>Tdm i 300</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/tdm i 300.jpg')}/>
-      <Text style={styles.textc}>Tdm i 300</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/tdm i 300.jpg')}/>
-      <Text style={styles.textc}>Tdm i 300</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
-      </View>
-   </View>
-
-   <View style={styles.containerProdutos}>
-      <Image style={styles.controle}
-      source={require('../../assests/tdm i 300.jpg')}/>
-      <Text style={styles.textc}>Tdm i 300</Text>
-      <Text style={styles.Preco}>R$70,00</Text>
-
-      <View style={styles.Remover_Adicionar}>
-        <Text style={styles.Remover}>-</Text>
-        <Text style={styles.Adicionar}>+</Text>
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('portao')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-   </View>
-   
-  </ScrollView>
-);
+      {/* Produto 2 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assests/camdome.png')} />
+        <Text style={styles.textc}>Câmera</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('dome')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.dome}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('dome')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Produto 3 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assests/camera.jpg')} />
+        <Text style={styles.textc}>Câmera</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('camera')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.camera}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('camera')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Produto 4 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assests/cvr32canais.webp')} />
+        <Text style={styles.textc}>CVR 32</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('cvr32')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.cvr32}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('cvr32')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </ScrollView>
+  );
 }
 
 const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#f9fcfcff' },
 
-  container: {
-    backgroundColor:'#f9fcfcff',
-    flex:1,
-  },
-  controle:{
-    width:70,
-    height: 70,
-    marginTop:5,
-    marginLeft:'2%',
-    borderRadius: 3,
-    backgroundColor:'#e2e2e2ff',
-  },
-  title:{
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginTop: 50,
-    marginBottom: 20,
-    width: '95%',
-    alignSelf:'center',
-    textAlign:'center',
-  },
-  textc:{
-    fontSize: 14,
-    fontWeight: 'bold',
-    alignSelf:'center',
-  },
-  containerProdutos:{
+  containerProdutos: {
+
     justifyContent: 'space-between',
-    flexDirection:'row',
-    backgroundColor:'#ffffffff',
+    flexDirection: 'row',
+    backgroundColor: '#ffffff',
     width: '97%',
     height: 80,
     marginTop: 10,
-    alignSelf:'center',
+    alignSelf: 'center',
     borderRadius: 10,
+    alignItems: 'center',
+    paddingHorizontal: 10,
   },
-  Preco:{
-    fontSize: 16,
-    fontWeight: 'bold',
-    color:'#38a69dff',
-    alignSelf:'center',
+  controle: { 
+    width: 70, 
+    height: 70, 
+    borderRadius: 5, 
+    backgroundColor: '#e2e2e2ff' 
   },
-  Remover:{
-    fontSize: 20,
-    fontWeight: 'bold',
-    backgroundColor:'#f44336',
+  textc: { 
+    fontSize: 14, 
+    fontWeight: 'bold', 
+    alignSelf: 'center',
+    justifyContent: 'center',
+  },
+  Preco: { 
+    fontSize: 14, 
+    fontWeight: 'bold', 
+    color: '#063834ff', 
+    alignSelf: 'center' 
+  },
+  Remover_Adicionar: {
+
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    gap: 10 
+  },
+
+  botao: {
+    backgroundColor: '#2196F3',
     borderRadius: 5,
-    width: 20,
-    height: 25,
-    textAlign:'center',
-    alignSelf:'center',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
   },
-  Adicionar:{
-    fontSize: 20,
+  botaoTexto: { 
+
+    color: '#fff', 
+    fontSize: 12, 
     fontWeight: 'bold',
-    backgroundColor:'#2196F3',
-    borderRadius: 5,
-    width: 20,
-    height: 25,
-    textAlign:'center',
-    alignSelf:'center',
+    marginLeft: 3,
+    marginRight: 3,
   },
-  Remover_Adicionar:{
-    flexDirection:'row',
-    justifyContent:'space-between',
-    margin: 5,
-    alignContent:'center',
-    gap:10,
-  },
-  
-})
+  quantidade: { 
+
+    fontSize: 14, 
+    fontWeight: 'bold',
+    minWidth: 20, 
+    textAlign: 'center' },
+});
