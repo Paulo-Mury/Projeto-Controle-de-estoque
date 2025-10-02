@@ -35,7 +35,6 @@ const styles = StyleSheet.create({
     flex:1,
     backgroundColor: '#38a69d',
    },
-
    image:{
     flex:2,
     backgroundColor: '#38a69d',
@@ -52,18 +51,15 @@ const styles = StyleSheet.create({
     paddingStart: "5%",
     paddingEnd: '5%',
    },
-
    text:{
     fontSize:24,
     fontWeight:'bold',
     marginTop:28,
     marginBottom:12,
    },
-
    login:{
     color:"#a1a1a1",
    },
-   
    button:{
    position: 'absolute',
    backgroundColor:'#38a69d',
@@ -75,7 +71,6 @@ const styles = StyleSheet.create({
    alignItems:'center',
    justifyContent:'center',
    },
-
    acesso:{
     fontSize: 18,
     color: '#fff',

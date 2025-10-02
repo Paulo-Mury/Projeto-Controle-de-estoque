@@ -29,7 +29,7 @@ return(
       <Text style={styles.esqueceu}>Esqueceu a senha?</Text>
     </TouchableOpacity>
     
-</View>
+  </View>
 );
 }
 
