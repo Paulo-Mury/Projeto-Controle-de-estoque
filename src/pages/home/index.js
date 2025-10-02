@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
     width:70,
     height: 70,
     marginTop:5,
-    marginLeft:'20',
+    marginLeft:'2%',
     borderRadius: 3,
     backgroundColor:'#e2e2e2ff',
   },
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   textc:{
     fontSize: 14,
     fontWeight: 'bold',
-    marginTop: '7%',
+    alignSelf:'center',
   },
   containerProdutos:{
     justifyContent: 'space-between',
@@ -205,6 +205,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: 'bold',
     backgroundColor:'#f44336',
+    borderRadius: 5,
     width: 20,
     height: 25,
     textAlign:'center',
@@ -213,8 +214,8 @@ const styles = StyleSheet.create({
   Adicionar:{
     fontSize: 20,
     fontWeight: 'bold',
-    marginRight: '1%',
     backgroundColor:'#2196F3',
+    borderRadius: 5,
     width: 20,
     height: 25,
     textAlign:'center',
@@ -224,5 +225,8 @@ const styles = StyleSheet.create({
     flexDirection:'row',
     justifyContent:'space-between',
     margin: 5,
+    alignContent:'center',
+    width: 50,
   },
+  
 })
