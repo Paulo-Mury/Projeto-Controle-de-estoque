@@ -104,7 +104,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f9fcfcff' },
 
   containerProdutos: {
-
     justifyContent: 'space-between',
     flexDirection: 'row',
     backgroundColor: '#ffffff',
@@ -135,12 +134,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center' 
   },
   Remover_Adicionar: {
-
     flexDirection: 'row', 
     alignItems: 'center', 
     gap: 10 
   },
-
   botao: {
     backgroundColor: '#2196F3',
     borderRadius: 5,
@@ -148,7 +145,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   botaoTexto: { 
-
     color: '#fff', 
     fontSize: 12, 
     fontWeight: 'bold',
@@ -156,7 +152,6 @@ const styles = StyleSheet.create({
     marginRight: 3,
   },
   quantidade: { 
-
     fontSize: 14, 
     fontWeight: 'bold',
     minWidth: 20, 
