@@ -1,13 +1,13 @@
 import { createNativeStackNavigator }  from '@react-navigation/native-stack'
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import welcome from '../pages/welcome'
-import login from '../pages/login'
-import home from '../pages/home'
-import produtos from '../pages/produtos'
-import usuarios from '../pages/usuarios'
+import LoginScreen from '../pages/LoginScreen'
+import WelcomeScreen from '../pages/WelcomeScreen';
+import HomeScreen from '../pages/HomeScreene'
+import ProdutoScreen from '../pages/ProdutoScreen'
+import UsuarioScreen from '../pages/UsuarioScreen'
+
 
 const Drawer = createDrawerNavigator();
-
 const Stack = createNativeStackNavigator();
 
 function HomeDrawer() {
@@ -27,17 +27,17 @@ function HomeDrawer() {
       >
       <Drawer.Screen 
       name="Home" 
-      component={home} 
+      component={HomeScreen} 
       />
 
       <Drawer.Screen 
       name="Produtos" 
-      component={produtos} 
+      component={ProdutoScreen} 
       />
 
       <Drawer.Screen 
       name="Usuarios" 
-      component={usuarios} 
+      component={UsuarioScreen} 
       />
 
     </Drawer.Navigator>
@@ -50,12 +50,12 @@ export default function Routes(){
     <Stack.Navigator>
     <Stack.Screen
       name="welcome"
-      component={welcome}
+      component={WelcomeScreen}
       options={{ headerShown: false}}
     />
     <Stack.Screen
       name="login"
-      component={login}
+      component={LoginScreen}
       options={{ headerShown: false}}
     />
     <Stack.Screen

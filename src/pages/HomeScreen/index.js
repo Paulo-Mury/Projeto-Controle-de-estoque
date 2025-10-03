@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, Image, ScrollView, TouchableOpacity } from 'react-native';
 
-export default function Home() {
+export default function HomeScreen() {
   // estado para cada produto
   const [quantidades, setQuantidades] = useState({
     portao: 0,

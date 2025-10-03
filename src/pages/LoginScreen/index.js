@@ -1,6 +1,5 @@
-import React, { use } from "react";
-import {View, Text, StyleSheet, TextInput, TouchableOpacity} from 'react-native';
-
+import React, { useState } from "react";
+import {View, Text, StyleSheet, TextInput, TouchableOpacity, Alert} from 'react-native';
 import { useNavigation } from '@react-navigation/native'
 
 export default function login(){
@@ -12,13 +11,13 @@ return(
     <TextInput placeholder="Digite login..."style={styles.textInput}/>
     <TextInput placeholder="Digite Senha..." style={styles.SenhaInput}/>
     <TouchableOpacity style={styles.button}
-      onPress={ () => navigation.navigate('home')}
+      onPress={ () => navigation.navigate('HomeScreen')} //Colocar a pagina de login aqui
     >
       <Text style={styles.acesso}>Acessar</Text>
     </TouchableOpacity>
     
     <TouchableOpacity style={styles.esqueceu}
-      onPress={ () => navigation.navigate('')} //Colocar a pagina de esqueceu a senha aqui 
+      onPress={ () => navigation.navigate('')}  
     >
       <Text style={styles.esqueceu}>Esqueceu a senha?</Text>
     </TouchableOpacity>
