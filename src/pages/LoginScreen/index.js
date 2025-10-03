@@ -2,16 +2,29 @@ import React, { useState } from "react";
 import {View, Text, StyleSheet, TextInput, TouchableOpacity, Alert} from 'react-native';
 import { useNavigation } from '@react-navigation/native'
 
-export default function login(){
+export default function LoginScreen(){
    const navigation = useNavigation();
+   const [login, setLogin] = useState('');
+   const [senha, setSenha] = useState('');
+   
+   const handleLogin = () => {
+     // Aqui você pode adicionar a lógica de autenticação
+     if (!login.trim() || !senha.trim()) {
+       Alert.alert('Erro', 'Por favor, preencha todos os campos.');
+       return;
+     }
+      // Se a autenticação for bem-sucedida, navegue para a tela inicial  
+      navigation.navigate('home');
+    };
+
 return(
   <View style={styles.container}>
    <Text style={styles.Text}>Login</Text>
 
-    <TextInput placeholder="Digite login..."style={styles.textInput}/>
-    <TextInput placeholder="Digite Senha..." style={styles.SenhaInput}/>
+    <TextInput placeholder="Digite login..."style={styles.textInput}value={login} onChangeText={setLogin}/>
+    <TextInput placeholder="Digite Senha..." style={styles.SenhaInput}value={senha} onChangeText={setSenha}secureTextEntry/>
     <TouchableOpacity style={styles.button}
-      onPress={ () => navigation.navigate('HomeScreen')} //Colocar a pagina de login aqui
+      onPress={(handleLogin)}
     >
       <Text style={styles.acesso}>Acessar</Text>
     </TouchableOpacity>

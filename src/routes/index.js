@@ -2,7 +2,7 @@ import { createNativeStackNavigator }  from '@react-navigation/native-stack'
 import { createDrawerNavigator } from '@react-navigation/drawer';
 import LoginScreen from '../pages/LoginScreen'
 import WelcomeScreen from '../pages/WelcomeScreen';
-import HomeScreen from '../pages/HomeScreene'
+import HomeScreen from '../pages/HomeScreen'
 import ProdutoScreen from '../pages/ProdutoScreen'
 import UsuarioScreen from '../pages/UsuarioScreen'
 
