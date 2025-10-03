@@ -20,9 +20,20 @@ export default function LoginScreen(){
 return(
   <View style={styles.container}>
    <Text style={styles.Text}>Login</Text>
+    <View style={styles.linha}/>
 
-    <TextInput placeholder="Digite login..."style={styles.textInput}value={login} onChangeText={setLogin}/>
-    <TextInput placeholder="Digite Senha..." style={styles.SenhaInput}value={senha} onChangeText={setSenha}secureTextEntry/>
+    // Gereciamento de estado para os campos de login
+    <TextInput placeholder="Digite login..."
+    style={styles.textInput}
+    value={login} 
+    onChangeText={setLogin}/>
+
+    // Gereciamento de estado para os campos de senha
+    <TextInput placeholder="Digite Senha..."
+    style={styles.SenhaInput}
+    value={senha} onChangeText={setSenha}
+    secureTextEntry/>
+
     <TouchableOpacity style={styles.button}
       onPress={(handleLogin)}
     >
@@ -30,7 +41,7 @@ return(
     </TouchableOpacity>
     
     <TouchableOpacity style={styles.esqueceu}
-      onPress={ () => navigation.navigate('')}  
+      onPress={ () => navigation.navigate('')}  // Adicione a navegação para a tela de recuperação de senha
     >
       <Text style={styles.esqueceu}>Esqueceu a senha?</Text>
     </TouchableOpacity>
@@ -52,38 +63,45 @@ const styles = StyleSheet.create({
       marginBottom: 10
     },
     textInput:{
-      width: '90%',
-      height:40,
+      width: '70%',
+      height: 40,
       backgroundColor: '#ffffffff',
-      borderRadius:20,
-      paddingLeft:20,
-      marginTop:10,
+      borderRadius: 20,
+      paddingLeft: 20,
+      marginTop: 30,
       color: '#000000ff'
     },
     SenhaInput:{
-      width: '90%',
-      height:40,
+      width: '70%',
+      height: 40,
       backgroundColor: '#fcfcfcff',
-      borderRadius:20,
-      paddingLeft:20,
-      marginTop:10,
+      borderRadius: 20,
+      paddingLeft: 20,
+      marginTop: 10,
       color: '#080000ff'
     },
     button:{
-      marginTop:10,
+      marginTop: 10,
       backgroundColor:'#000000ff',
       borderRadius: 50,
       paddingVertical: 8,
-      width: '60%',
+      width: '40%',
       alignItems:'center',
     },
     acesso:{
-      fontSize:18,
+      fontSize: 18,
       color: '#fff',
       fontweight:'bold',
     },
     esqueceu:{
-      marginTop:5,
+      marginTop: 5,
       color:'#ffffff',
+    },
+    linha: {
+      width: '80%',          
+      height: 1,             
+      backgroundColor: '#000000ff',
+      marginEnd: 5,        
+      alignSelf: 'center',
     },
 })
