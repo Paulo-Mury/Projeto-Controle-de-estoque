@@ -7,7 +7,7 @@ export default function LoginScreen(){
    const [login, setLogin] = useState('');
    const [senha, setSenha] = useState('');
    
-   const handleLogin = () => {
+   const ValidacaoLogin = () => {
      // Aqui você pode adicionar a lógica de autenticação
      if (!login.trim() || !senha.trim()) {
        Alert.alert('Erro', 'Por favor, preencha todos os campos.');
@@ -35,7 +35,7 @@ return(
     secureTextEntry/>
 
     <TouchableOpacity style={styles.button}
-      onPress={(handleLogin)}
+      onPress={(ValidacaoLogin)} // Chame a função de validação ao pressionar o botão
     >
       <Text style={styles.acesso}>Acessar</Text>
     </TouchableOpacity>
