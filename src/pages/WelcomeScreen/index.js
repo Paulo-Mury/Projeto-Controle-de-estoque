@@ -27,7 +27,7 @@ return(
       <Text style={styles.acesso}>Acessar</Text>
     </TouchableOpacity>
      </Animatable.View>
- </View>
+ </View> 
 );
 }
 
