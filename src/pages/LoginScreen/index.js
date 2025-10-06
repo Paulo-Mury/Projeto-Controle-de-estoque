@@ -22,14 +22,14 @@ return(
    <Text style={styles.Text}>Login</Text>
     <View style={styles.linha}/>
 
-    // Gereciamento de estado para os campos de login
-    <TextInput placeholder="Digite login..."
+          
+    <TextInput placeholder="Digite login..." //Gereciamento de estado para os campos de login
     style={styles.textInput}
     value={login} 
     onChangeText={setLogin}/>
 
-    // Gereciamento de estado para os campos de senha
-    <TextInput placeholder="Digite Senha..."
+        
+    <TextInput placeholder="Digite Senha..." //Gereciamento de estado para os campos de senha
     style={styles.SenhaInput}
     value={senha} onChangeText={setSenha}
     secureTextEntry/>
