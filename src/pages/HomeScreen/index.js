@@ -7,7 +7,7 @@ export default function HomeScreen() {
     portao: 0,
     dome: 0,
     camera: 0,
-    cvr32: 0,
+    dvr32: 0,
   });
 
   // funções para incrementar e decrementar
@@ -23,7 +23,7 @@ export default function HomeScreen() {
     <ScrollView style={styles.container}>
       {/* Produto 1 */}
       <View style={styles.containerProdutos}>
-        <Image style={styles.controle} source={require('../../assests/controle.png')} />
+        <Image style={styles.controle} source={require('../../assets/controle.png')} />
         <Text style={styles.textc}>Controle</Text>
         <Text style={styles.Preco}>R$70,00</Text>
 
@@ -42,7 +42,7 @@ export default function HomeScreen() {
 
       {/* Produto 2 */}
       <View style={styles.containerProdutos}>
-        <Image style={styles.controle} source={require('../../assests/camdome.png')} />
+        <Image style={styles.controle} source={require('../../assets/camdome.png')} />
         <Text style={styles.textc}>Câmera</Text>
         <Text style={styles.Preco}>R$70,00</Text>
 
@@ -61,7 +61,7 @@ export default function HomeScreen() {
 
       {/* Produto 3 */}
       <View style={styles.containerProdutos}>
-        <Image style={styles.controle} source={require('../../assests/camera.jpg')} />
+        <Image style={styles.controle} source={require('../../assets/camera.jpg')} />
         <Text style={styles.textc}>Câmera</Text>
         <Text style={styles.Preco}>R$70,00</Text>
 
@@ -80,8 +80,8 @@ export default function HomeScreen() {
 
       {/* Produto 4 */}
       <View style={styles.containerProdutos}>
-        <Image style={styles.controle} source={require('../../assests/cvr32canais.webp')} />
-        <Text style={styles.textc}>CVR 32</Text>
+        <Image style={styles.controle} source={require('../../assets/dvr32.webp')} />
+        <Text style={styles.textc}>DVR 32</Text>
         <Text style={styles.Preco}>R$70,00</Text>
 
         <View style={styles.Remover_Adicionar}>
@@ -89,13 +89,130 @@ export default function HomeScreen() {
             <Text style={styles.botaoTexto}>-</Text>
           </TouchableOpacity>
 
-          <Text style={styles.quantidade}>{quantidades.cvr32}</Text>
+          <Text style={styles.quantidade}>{quantidades.dvr32}</Text>
 
           <TouchableOpacity style={styles.botao} onPress={() => adicionar('cvr32')}>
             <Text style={styles.botaoTexto}>+</Text>
           </TouchableOpacity>
         </View>
       </View>
+
+      {/* Produto 5 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assets/motordeslizante.png')} />
+        <Text style={styles.textc}>DVR 32</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('cvr32')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.dvr32}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('cvr32')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Produto 6 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assets/motorpivotante.png')} />
+        <Text style={styles.textc}>DVR 32</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('cvr32')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.dvr32}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('cvr32')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+      
+      {/* Produto 7 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assets/motorbasculante.webp')} />
+        <Text style={styles.textc}>DVR 32</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('cvr32')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.dvr32}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('cvr32')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+       {/* Produto 7 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assets/dvr8.webp')} />
+        <Text style={styles.textc}>DVR 32</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('cvr32')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.dvr32}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('cvr32')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+       
+       {/* Produto 7 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assets/dvr16.png')} />
+        <Text style={styles.textc}>DVR 32</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('cvr32')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.dvr32}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('cvr32')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Produto 7 */}
+      <View style={styles.containerProdutos}>
+        <Image style={styles.controle} source={require('../../assets/tdmi.webp')} />
+        <Text style={styles.textc}>DVR 32</Text>
+        <Text style={styles.Preco}>R$70,00</Text>
+
+        <View style={styles.Remover_Adicionar}>
+          <TouchableOpacity style={styles.botao} onPress={() => remover('cvr32')}>
+            <Text style={styles.botaoTexto}>-</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.quantidade}>{quantidades.dvr32}</Text>
+
+          <TouchableOpacity style={styles.botao} onPress={() => adicionar('cvr32')}>
+            <Text style={styles.botaoTexto}>+</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+
+
     </ScrollView>
   );
 }

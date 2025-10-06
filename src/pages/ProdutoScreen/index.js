@@ -33,7 +33,7 @@ export default function Home() {
       quantidade: Number(quantidade),
       // aceita vírgula como decimal (ex: "12,50")
       preco: Number(preco.replace(",", ".")),
-      imagem: require("../../assests/controle.png"), // troque conforme necessário
+      imagem: require("../../assets/controle.png"), // troque conforme necessário
     };
 
     setProdutos((prev) => [...prev, novoProduto]);
