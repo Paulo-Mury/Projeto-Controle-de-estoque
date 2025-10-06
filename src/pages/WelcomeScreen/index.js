@@ -12,7 +12,7 @@ return(
     <View style={styles.image}>
       <Animatable.Image
          animation="flipInY"
-         source={require('../../assests/logo1.png')}
+         source={require('../../assets/logo1.png')}
          style={{ width: 300, height: 300, resizeMode: 'contain' }}
       />
     </View>
