@@ -10,11 +10,11 @@ const imageMap = {
   motor: require("../assets/motorpivotante.png"),
   dvr: require("../assets/dvr32.webp"),
   tdmi: require("../assets/tdmi.webp"),
-  dvr8:require("../assets/dvr8.webp"),
-  dvr16:require("../assets/dvr16.png"),
-  camerad:require("../assets/cameradome.png"),
-  Motorbas:require("../assets/motorbasculante.webp"),
-  motorDes:require("../assets/motordeslizante.png"),
+  dvr8: require("../assets/dvr8.webp"),
+  dvr16: require("../assets/dvr16.png"),
+  camerad: require("../assets/camdome.png"),
+  Motorbas: require("../assets/motorbasculante.webp"),
+  motorDes: require("../assets/motordeslizante.png"),
   default: require("../assets/logo.png"),
 };
 
