@@ -9,6 +9,12 @@ const imageMap = {
   camera: require("../assets/camera.jpg"),
   motor: require("../assets/motorpivotante.png"),
   dvr: require("../assets/dvr32.webp"),
+  tdmi: require("../assets/tdmi.webp"),
+  dvr8:require("../assets/dvr8.webp"),
+  dvr16:require("../assets/dvr16.png"),
+  camerad:require("../assets/cameradome.png"),
+  Motorbas:require("../assets/motorbasculante.webp"),
+  motorDes:require("../assets/motordeslizante.png"),
   default: require("../assets/logo.png"),
 };
 
@@ -20,6 +26,12 @@ const escolherImagem = (nomeProduto) => {
   if (nome.includes("câmera") || nome.includes("camera")) return imageMap.camera;
   if (nome.includes("motor")) return imageMap.motor;
   if (nome.includes("dvr") || nome.includes("gravador")) return imageMap.dvr;
+  if (nome.includes("tdmi") || nome.includes("interfone")) return imageMap.tdmi;
+  if (nome.includes("dvr8") || nome.includes("8 canais")) return imageMap.dvr8;
+  if (nome.includes("dvr16") || nome.includes("16 Canais")) return imageMap.dvr16;
+  if (nome.includes("cameradome") || nome.includes("Dome")) return imageMap.camerad;
+  if (nome.includes("MotorBas") || nome.includes("Basculante")) return imageMap.Motorbas;
+  if (nome.includes("MotorDes") || nome.includes("Deslizantes")) return imageMap.motorDes;
 
   return imageMap.default;
 };
