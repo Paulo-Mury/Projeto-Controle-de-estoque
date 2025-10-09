@@ -5,9 +5,6 @@ import { ProdutosProvider } from "./src/Context/ProdutosContext";
 import {NavigationContainer} from "@react-navigation/native"
 import Routes from './src/routes'
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import HomeScreen from "./src/pages/HomeScreen";
-import ProdutosScreen from "./src/pages/ProdutoScreen"
-
 const Tab = createBottomTabNavigator();
 
 
