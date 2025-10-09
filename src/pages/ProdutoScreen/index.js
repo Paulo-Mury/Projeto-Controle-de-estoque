@@ -2,98 +2,75 @@ import React, { useState, useRef } from "react";
 import {
   View,
   Text,
-  StyleSheet,
-  Image,
   Button,
   Modal,
   TextInput,
   FlatList,
   TouchableOpacity,
+  Image,
+  StyleSheet,
   Alert,
 } from "react-native";
+import { useProdutos } from "../../Context/ProdutosContext";
 
-export default function Home() {
-  const [produtos, setProdutos] = useState([]); // 1) estado da lista
+export default function ProdutosScreen() {
+  const { produtos, adicionarProduto, removerProduto } = useProdutos();
   const [modalVisible, setModalVisible] = useState(false);
   const [nome, setNome] = useState("");
   const [quantidade, setQuantidade] = useState("");
   const [preco, setPreco] = useState("");
   const flatListRef = useRef(null);
 
-  // 2) função de cadastro
-  const cadastrarProduto = () => {
-    if (!nome.trim() || !quantidade.trim() || !preco.trim()) {
-      Alert.alert("Aviso", "Preencha todos os campos.");
+  const handleSalvar = () => {
+    if (!nome || !quantidade || !preco) {
+      Alert.alert("Preencha todos os campos!");
       return;
     }
 
-    const novoProduto = {
-      id: Date.now(), // id simples e único
-      nome: nome.trim(),
-      quantidade: Number(quantidade),
-      // aceita vírgula como decimal (ex: "12,50")
-      preco: Number(preco.replace(",", ".")),
-      imagem: require("../../assets/controle.png"), // troque conforme necessário
-    };
-
-    setProdutos((prev) => [...prev, novoProduto]);
+    adicionarProduto(nome, quantidade, preco);
     setModalVisible(false);
     setNome("");
     setQuantidade("");
     setPreco("");
 
-    // opcional: rolar até o final para ver o item adicionado
-    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 100);
+    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 200);
   };
-
-  const removerProduto = (id) => {
-    Alert.alert("Remover", "Deseja remover este produto?", [
-      { text: "Cancelar", style: "cancel" },
-      { text: "Remover", style: "destructive", onPress: () => setProdutos(prev => prev.filter(p => p.id !== id)) },
-    ]);
-  };
-
-  const renderItem = ({ item }) => (
-    <View style={styles.item}>
-      <Image source={item.imagem} style={styles.imagem} />
-      <View style={styles.info}>
-        <Text style={styles.nome}>{item.nome}</Text>
-        <Text>Qtd: {item.quantidade}</Text>
-        <Text>R$ {Number(item.preco).toFixed(2)}</Text>
-      </View>
-
-      <TouchableOpacity style={styles.deleteBtn} onPress={() => removerProduto(item.id)}>
-        <Text style={styles.deleteText}>Remover</Text>
-      </TouchableOpacity>
-    </View>
-  );
 
   return (
     <View style={styles.container}>
-      {/* Botão acima da lista */}
       <Button title="Cadastrar Produto" onPress={() => setModalVisible(true)} />
 
-      {/* Lista embaixo do botão */}
       <FlatList
         ref={flatListRef}
         data={produtos}
         keyExtractor={(item) => item.id.toString()}
-        renderItem={renderItem}
-        contentContainerStyle={produtos.length ? styles.listContainer : styles.emptyContainer}
-        ListEmptyComponent={<Text style={styles.emptyText}>Nenhum produto cadastrado</Text>}
+        renderItem={({ item }) => (
+          <View style={styles.item}>
+            <Image source={item.imagem} style={styles.imagem} />
+            <View style={styles.info}>
+              <Text style={styles.nome}>{item.nome}</Text>
+              <Text>Qtd: {item.quantidade}</Text>
+              <Text>R$ {item.preco.toFixed(2)}</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.deleteBtn}
+              onPress={() =>
+                Alert.alert("Remover", "Deseja remover?", [
+                  { text: "Cancelar", style: "cancel" },
+                  { text: "Remover", style: "destructive", onPress: () => removerProduto(item.id) },
+                ])
+              }
+            >
+              <Text style={styles.deleteText}>X</Text>
+            </TouchableOpacity>
+          </View>
+        )}
       />
 
-      {/* Modal para cadastrar */}
-      <Modal visible={modalVisible} animationType="slide" transparent={false}>
+      <Modal visible={modalVisible} animationType="slide">
         <View style={styles.modal}>
           <Text style={styles.titulo}>Cadastrar Produto</Text>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Nome do produto"
-            value={nome}
-            onChangeText={setNome}
-          />
+          <TextInput style={styles.input} placeholder="Nome" value={nome} onChangeText={setNome} />
           <TextInput
             style={styles.input}
             placeholder="Quantidade"
@@ -103,13 +80,12 @@ export default function Home() {
           />
           <TextInput
             style={styles.input}
-            placeholder="Preço (ex: 12.50 ou 12,50)"
+            placeholder="Preço"
             value={preco}
             onChangeText={setPreco}
             keyboardType="numeric"
           />
-
-          <Button title="Salvar" onPress={cadastrarProduto} />
+          <Button title="Salvar" onPress={handleSalvar} />
           <View style={{ height: 8 }} />
           <Button title="Cancelar" color="red" onPress={() => setModalVisible(false)} />
         </View>
@@ -119,69 +95,27 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-  },
-  listContainer: {
-    paddingTop: 12,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  emptyText: {
-    marginTop: 20,
-    fontSize: 16,
-    color: "#666",
-  },
+  container: { flex: 1, padding: 16 },
   item: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 12,
+    padding: 10,
     marginVertical: 6,
     borderRadius: 8,
     backgroundColor: "#f4f4f4",
   },
-  imagem: {
-    width: 64,
-    height: 64,
-    borderRadius: 6,
-  },
-  info: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  nome: {
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-  deleteBtn: {
-    backgroundColor: "#e74c3c",
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 6,
-  },
-  deleteText: {
-    color: "#fff",
-  },
-  modal: {
-    flex: 1,
-    padding: 20,
-    justifyContent: "center",
-  },
-  titulo: {
-    fontSize: 22,
-    textAlign: "center",
-    marginBottom: 16,
-    fontWeight: "bold",
-  },
+  imagem: { width: 64, height: 64, borderRadius: 8 },
+  info: { flex: 1, marginLeft: 12 },
+  nome: { fontWeight: "bold", fontSize: 16 },
+  deleteBtn: { backgroundColor: "#e74c3c", padding: 6, borderRadius: 6 },
+  deleteText: { color: "#fff", fontWeight: "bold" },
+  modal: { flex: 1, padding: 20, justifyContent: "center" },
+  titulo: { fontSize: 20, fontWeight: "bold", marginBottom: 12, textAlign: "center" },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
-    marginBottom: 12,
     padding: 10,
+    marginBottom: 10,
     borderRadius: 6,
   },
 });

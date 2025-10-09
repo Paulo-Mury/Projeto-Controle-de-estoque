@@ -11,9 +11,9 @@ return(
  <View style={styles.container}>
     <View style={styles.image}>
       <Animatable.Image
-         animation="flipInY"
-         source={require('../../assets/logo1.png')}
-         style={{ width: 300, height: 300, resizeMode: 'contain' }}
+         animation="fadeInUp"
+         source={require('../../assets/logo.png')}
+         style={{ width: 400, height: 400, resizeMode: 'contain' }}
       />
     </View>
 
