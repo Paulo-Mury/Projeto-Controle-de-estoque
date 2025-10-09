@@ -1,12 +1,12 @@
 import React, { use } from "react";
 import {View, Text, StyleSheet , ScrollView} from 'react-native';
 
-export default function usuarios(){
+export default function UsuarioScreen(){
 
-return(
+  return(
    <View style={styles.container}>
         <Text style={styles.Text}>Usuario</Text>
-   </View>   
+   </View>
 );
 }
 

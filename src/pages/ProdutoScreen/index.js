@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { useProdutos } from "../../Context/ProdutosContext";
 
-export default function ProdutosScreen() {
+export default function ProdutoScreen() {
   const { produtos, adicionarProduto, removerProduto } = useProdutos();
   const [modalVisible, setModalVisible] = useState(false);
   const [nome, setNome] = useState("");
