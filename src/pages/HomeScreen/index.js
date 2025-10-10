@@ -30,8 +30,16 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  empty: { textAlign: "center", marginTop: 50, fontSize: 16, color: "#666" },
+  container: { 
+    flex: 1, 
+    padding: 16 
+  },
+  empty: { 
+    textAlign: "center",
+    marginTop: 50, 
+    fontSize: 16, 
+    color: "#666" 
+  },
   item: {
     flexDirection: "row",
     backgroundColor: "#f4f4f4",
@@ -40,7 +48,16 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     alignItems: "center",
   },
-  imagem: { width: 64, height: 64, borderRadius: 8 },
-  info: { marginLeft: 12 },
-  nome: { fontWeight: "bold", fontSize: 16 },
+  imagem: { 
+    width: 64, 
+    height: 64, 
+    borderRadius: 8 
+  },
+  info: { 
+    marginLeft: 12 
+  },
+  nome: { 
+    fontWeight: "bold", 
+    fontSize: 16 
+  },
 });

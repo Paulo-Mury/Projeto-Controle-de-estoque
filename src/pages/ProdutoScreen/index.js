@@ -59,8 +59,7 @@ export default function ProdutoScreen() {
                   { text: "Cancelar", style: "cancel" },
                   { text: "Remover", style: "destructive", onPress: () => removerProduto(item.id) },
                 ])
-              }
-            >
+              }>
               <Text style={styles.deleteText}>X</Text>
             </TouchableOpacity>
           </View>
@@ -104,13 +103,39 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: "#f4f4f4",
   },
-  imagem: { width: 64, height: 64, borderRadius: 8 },
-  info: { flex: 1, marginLeft: 12 },
-  nome: { fontWeight: "bold", fontSize: 16 },
-  deleteBtn: { backgroundColor: "#e74c3c", padding: 6, borderRadius: 6 },
-  deleteText: { color: "#fff", fontWeight: "bold" },
-  modal: { flex: 1, padding: 20, justifyContent: "center" },
-  titulo: { fontSize: 20, fontWeight: "bold", marginBottom: 12, textAlign: "center" },
+  imagem: { 
+    width: 64, 
+    height: 64, 
+    borderRadius: 8 
+  },
+  info: { 
+    flex: 1, 
+    marginLeft: 12 
+  },
+  nome: { 
+    fontWeight: "bold", 
+    ontSize: 16 
+  },
+  deleteBtn: { 
+    backgroundColor: "#e74c3c", 
+    padding: 6, 
+    borderRadius: 6 
+  },
+  deleteText: { 
+    color: "#fff", 
+    fontWeight: "bold" 
+  },
+  modal: { 
+    flex: 1, 
+    padding: 20, 
+    justifyContent: "center" 
+  },
+  titulo: { 
+    fontSize: 20, 
+    fontWeight: "bold", 
+    marginBottom: 12, 
+    textAlign: "center" 
+  },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
