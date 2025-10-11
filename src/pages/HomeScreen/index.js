@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList, Image, StyleSheet } from "react-native";
+import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { useProdutos } from "../../Context/ProdutosContext";
 
 export default function HomeScreen() {
@@ -20,7 +20,13 @@ export default function HomeScreen() {
                 <Text style={styles.nome}>{item.nome}</Text>
                 <Text>Qtd: {item.quantidade}</Text>
                 <Text>R$ {item.preco.toFixed(2)}</Text>
+
               </View>
+              <TouchableOpacity style={styles.but}
+                      onPress={ () => navigation.navigate('carrinho')}
+                    >
+                      <Text style={styles.carrinho}>Carrinho</Text>
+              </TouchableOpacity>
             </View>
           )}
         />
@@ -32,13 +38,13 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    padding: 16 
+    padding: 16, 
   },
   empty: { 
     textAlign: "center",
     marginTop: 50, 
     fontSize: 16, 
-    color: "#666" 
+    color: "#666", 
   },
   item: {
     flexDirection: "row",
@@ -51,13 +57,26 @@ const styles = StyleSheet.create({
   imagem: { 
     width: 64, 
     height: 64, 
-    borderRadius: 8 
+    borderRadius: 8,
   },
   info: { 
-    marginLeft: 12 
+    marginLeft: 12,
+    justifyContent: "center",
   },
   nome: { 
     fontWeight: "bold", 
-    fontSize: 16 
+    fontSize: 16,
+  },
+  carrinho:{
+   color:'#ffff',
+   fontSize: 18,
+  },
+  but:{
+   backgroundColor:'blue',
+   borderRadius: 5,
+   alignItems: "center",
+   marginLeft: 120,
+   textAlign: "center",
+   padding: 10,
   },
 });
