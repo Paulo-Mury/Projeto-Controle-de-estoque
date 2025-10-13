@@ -25,7 +25,7 @@ export default function HomeScreen() {
               <TouchableOpacity style={styles.but}
                       onPress={ () => navigation.navigate('carrinho')}
                     >
-                      <Text style={styles.carrinho}>Carrinho</Text>
+                      <Text style={styles.carrinho}>🛒</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -68,15 +68,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   carrinho:{
-   color:'#ffff',
+   color:'#eae9f1ff',
    fontSize: 18,
+   marginLeft: 2,
   },
   but:{
-   backgroundColor:'blue',
+   backgroundColor:'#285ceb',
    borderRadius: 5,
    alignItems: "center",
-   marginLeft: 120,
+   marginLeft: 150,
    textAlign: "center",
-   padding: 10,
+   padding: 15,
   },
 });

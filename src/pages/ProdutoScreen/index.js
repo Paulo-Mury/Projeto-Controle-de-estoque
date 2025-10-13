@@ -114,7 +114,8 @@ const styles = StyleSheet.create({
   },
   nome: { 
     fontWeight: "bold", 
-    ontSize: 16 
+    ontSize: 16, 
+    color:"black",
   },
   deleteBtn: { 
     backgroundColor: "#e74c3c", 
@@ -142,5 +143,6 @@ const styles = StyleSheet.create({
     padding: 10,
     marginBottom: 10,
     borderRadius: 6,
+    color:"black",
   },
 });
