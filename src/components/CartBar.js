@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import {Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useCart } from "../Context/CartContext";
 
 export default function CartBar({ onPress }) {
@@ -21,11 +21,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     backgroundColor: "#285ceb", // Azul escolhido
-    padding: 15,
+    padding: 25,
     alignItems: "center",
   },
   text: { 
     color: "#fff", 
+    fontSize: 15,
     fontWeight: "bold" 
   },
 });

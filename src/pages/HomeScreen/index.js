@@ -47,8 +47,15 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  empty: { textAlign: "center", marginTop: 50, fontSize: 16, color: "#666" },
+  container: { 
+    flex: 1 
+  },
+  empty: { 
+    textAlign: "center", 
+    marginTop: 50, 
+    fontSize: 16, 
+    color: "#666" 
+  },
   item: {
     flexDirection: "row",
     backgroundColor: "#f4f4f4",
