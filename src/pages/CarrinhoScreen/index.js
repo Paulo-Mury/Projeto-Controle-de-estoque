@@ -47,8 +47,8 @@ export default function CarrinhoScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: 
-  { flex: 1, 
+  container: { 
+    flex: 1, 
     padding: 16 
   },
   empty: { 
@@ -84,18 +84,17 @@ const styles = StyleSheet.create({
   },
   remove: { 
     fontSize: 20, 
-    color: "#ff4d4d", 
     marginHorizontal: 5 
   },
   add: { 
-    fontSize: 20, 
-    color: "#4caf50",
+    fontSize: 20,
     marginHorizontal: 5 
   },
   total: { 
     fontSize: 18, 
     fontWeight: "bold", 
-    textAlign: "center", 
-    marginTop: 20 
+    textAlign: "center",
+    backgroundColor: "#285ceb",
+    padding: 13,
   },
 });
