@@ -102,7 +102,10 @@ export default function ProdutoScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
+  container: { 
+    flex: 1, 
+    padding: 16 
+  },
   item: {
     flexDirection: "row",
     alignItems: "center",
