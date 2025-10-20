@@ -5,7 +5,9 @@ import WelcomeScreen from '../pages/WelcomeScreen';
 import HomeScreen from '../pages/HomeScreen'
 import ProdutoScreen from '../pages/ProdutoScreen'
 import UsuarioScreen from '../pages/UsuarioScreen'
+import CarrinhoScreen from '../pages/CarrinhoScreen'
 
+import { CartProvider } from '../Context/CartContext';
 
 const Drawer = createDrawerNavigator();
 const Stack = createNativeStackNavigator();
@@ -25,10 +27,11 @@ function HomeDrawer() {
           },
         }}
       >
-      <Drawer.Screen 
-      name="Home" 
-      component={HomeScreen} 
+      <Drawer.Screen
+      name="Home"
+      component={HomeScreen}
       />
+      
 
       <Drawer.Screen 
       name="Produtos" 
@@ -47,22 +50,29 @@ function HomeDrawer() {
 
 export default function Routes(){
   return(
+   <CartProvider>
     <Stack.Navigator>
-    <Stack.Screen
-      name="welcome"
-      component={WelcomeScreen}
-      options={{ headerShown: false}}
-    />
-    <Stack.Screen
-      name="login"
-      component={LoginScreen}
-      options={{ headerShown: false}}
-    />
-    <Stack.Screen
-      name="home"
-      component={HomeDrawer}
-      options={{ headerShown: false}}
-    />
+      <Stack.Screen
+        name="welcome"
+        component={WelcomeScreen}
+        options={{ headerShown: false}}
+      />
+      <Stack.Screen
+        name="login"
+        component={LoginScreen}
+        options={{ headerShown: false}}
+      />
+      <Stack.Screen
+        name="home"
+        component={HomeDrawer}
+        options={{ headerShown: false}}
+      />
+      <Stack.Screen
+        name="carrinho"
+        component={CarrinhoScreen}
+        options={{ headerShown: false}}
+      />
     </Stack.Navigator>
-  )
+   </CartProvider>
+)
 }
