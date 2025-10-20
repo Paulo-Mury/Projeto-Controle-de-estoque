@@ -69,10 +69,17 @@ export default function ProdutoScreen() {
       <Modal visible={modalVisible} animationType="slide">
         <View style={styles.modal}>
           <Text style={styles.titulo}>Cadastrar Produto</Text>
-          <TextInput style={styles.input} placeholder="Nome" value={nome} onChangeText={setNome} />
+          <TextInput 
+          style={styles.input} 
+          placeholder="Produto"
+          placeholderTextColor="#807e7eff"
+          value={nome} 
+          onChangeText={setNome}
+          />
           <TextInput
             style={styles.input}
             placeholder="Quantidade"
+            placeholderTextColor="#807e7eff"
             value={quantidade}
             onChangeText={setQuantidade}
             keyboardType="numeric"
@@ -80,6 +87,7 @@ export default function ProdutoScreen() {
           <TextInput
             style={styles.input}
             placeholder="Preço"
+            placeholderTextColor="#807e7eff"
             value={preco}
             onChangeText={setPreco}
             keyboardType="numeric"
