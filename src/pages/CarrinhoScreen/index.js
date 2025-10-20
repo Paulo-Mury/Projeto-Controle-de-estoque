@@ -49,19 +49,21 @@ export default function CarrinhoScreen() {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    padding: 16 
+    paddingTop: 50,  
+    padding: 5
   },
   empty: { 
     textAlign: "center", 
     marginTop: 50, 
     fontSize: 16, 
+    fontWeight: "bold",
     color: "#666" 
   },
   item: {
     flexDirection: "row",
     marginBottom: 10,
     alignItems: "center",
-    backgroundColor: "#f4f4f4",
+    backgroundColor: "#e0e0e0ff",
     padding: 10,
     borderRadius: 8,
   },
@@ -94,7 +96,14 @@ const styles = StyleSheet.create({
     fontSize: 18, 
     fontWeight: "bold", 
     textAlign: "center",
-    backgroundColor: "#285ceb",
-    padding: 13,
+    position: "absolute",
+    padding: 20,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    color: "#fff",
+    backgroundColor: "#517da1ff",
+    borderTopWidth: 1,
+    borderTopColor: "#ccc",
   },
 });

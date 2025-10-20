@@ -47,7 +47,9 @@ export default function HomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { 
-    flex: 1 
+    flex: 1,
+    padding: 5 
+
   },
   empty: { 
     textAlign: "center",
@@ -57,12 +59,10 @@ const styles = StyleSheet.create({
   },
   item: {
     flexDirection: "row",
-    backgroundColor: "#f4f4f4",
+    backgroundColor: "#e0e0e0ff",
     padding: 10,
     borderRadius: 8,
-    marginBottom: 10,
     alignItems: "center",
-    marginHorizontal: 16,
   },
   imagem: {
      width: 64, 
@@ -78,15 +78,14 @@ const styles = StyleSheet.create({
     fontSize: 16 
   },
   but: {
-    backgroundColor: "#285ceb",
+    backgroundColor: "#c9cacaf5",
     borderRadius: 5,
     alignItems: "center",
     marginLeft: "auto",
     padding: 15,
   },
   carrinho: { 
-    fontSize: 18, 
-    color: "#fff" 
+    fontSize: 18,
   },
   cartBarWrapper: {
     position: "absolute",
