@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { useCart } from '../Context/CartContext';
+import React from "react";
+import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { useCart } from "../Context/CartContext";
 
 export default function CartBar({ onPress }) {
   const { getTotalItems, getTotalPrice } = useCart();
@@ -8,7 +8,7 @@ export default function CartBar({ onPress }) {
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <Text style={styles.text}>
-        🛒 {getTotalItems()} itens - R$ {getTotalPrice().toFixed(2)}
+        🛒 {getTotalItems()} itens | R$ {getTotalPrice().toFixed(2)}
       </Text>
     </TouchableOpacity>
   );
@@ -16,15 +16,16 @@ export default function CartBar({ onPress }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#285ceb',
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#285ceb", // Azul escolhido
     padding: 15,
-    borderRadius: 10,
-    marginHorizontal: 16,
-    alignItems: 'center',
+    alignItems: "center",
   },
-  text: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
+  text: { 
+    color: "#fff", 
+    fontWeight: "bold" 
   },
 });
