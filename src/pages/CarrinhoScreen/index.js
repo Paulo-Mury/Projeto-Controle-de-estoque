@@ -1,64 +1,69 @@
 import React from "react";
-import { View, Text, FlatList, Image, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+} from "react-native";
 import { useCart } from "../../Context/CartContext";
 
 export default function CarrinhoScreen() {
-  const { cart, getTotalPrice } = useCart();
-
-  if (cart.length === 0) {
-    return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>Seu carrinho está vazio.</Text>
-      </View>
-    );
-  }
+  const { cart, addToCart, removeFromCart, getTotalPrice } = useCart();
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={cart}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <View style={styles.item}>
-            <Image source={item.imagem} style={styles.imagem} />
-            <View style={styles.info}>
-              <Text style={styles.nome}>{item.nome}</Text>
-              <Text>Quantidade: {item.quantidade}</Text>
-              <Text>Preço unitário: R$ {item.preco.toFixed(2)}</Text>
-              <Text>Subtotal: R$ {(item.preco * item.quantidade).toFixed(2)}</Text>
+      {cart.length === 0 ? (
+        <Text style={styles.empty}>Carrinho vazio</Text>
+      ) : (
+        <FlatList
+          data={cart}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <View style={styles.item}>
+              <Image source={item.imagem} style={styles.imagem} />
+              <View style={styles.info}>
+                <Text style={styles.nome}>{item.nome}</Text>
+                <Text>Qtd: {item.quantidade}</Text>
+                <Text>R$ {item.preco.toFixed(2)}</Text>
+              </View>
+              <View style={styles.buttons}>
+                <TouchableOpacity onPress={() => removeFromCart(item.id)}>
+                  <Text style={styles.remove}>➖</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => addToCart(item)}>
+                  <Text style={styles.add}>➕</Text>
+                </TouchableOpacity>
+              </View>
             </View>
-          </View>
-        )}
-      />
+          )}
+        />
+      )}
 
-      <View style={styles.totalContainer}>
-        <Text style={styles.totalText}>Total: R$ {getTotalPrice().toFixed(2)}</Text>
-      </View>
+      <Text style={styles.total}>Total: R$ {getTotalPrice().toFixed(2)}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
+  container: 
+  { flex: 1, 
     padding: 16 
   },
-  emptyContainer: { 
-    flex: 1, 
-    justifyContent: "center", 
-    alignItems: "center" 
-  },
-  emptyText: { 
+  empty: { 
+    textAlign: "center", 
+    marginTop: 50, 
     fontSize: 16, 
     color: "#666" 
   },
   item: {
     flexDirection: "row",
+    marginBottom: 10,
+    alignItems: "center",
     backgroundColor: "#f4f4f4",
     padding: 10,
     borderRadius: 8,
-    marginBottom: 10,
-    alignItems: "center",
   },
   imagem: { 
     width: 64, 
@@ -66,24 +71,31 @@ const styles = StyleSheet.create({
     borderRadius: 8 
   },
   info: { 
-    marginLeft: 12, 
+    marginLeft: 12,
     flex: 1 
   },
   nome: { 
     fontWeight: "bold", 
-    fontSize: 16, 
-    marginBottom: 4 
+    fontSize: 16 
   },
-  totalContainer: {
-    padding: 15,
-    backgroundColor: "#285ceb",
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 10,
+  buttons: { 
+    flexDirection: "row", 
+    alignItems: "center" 
   },
-  totalText: { 
-    color: "#fff", 
+  remove: { 
+    fontSize: 20, 
+    color: "#ff4d4d", 
+    marginHorizontal: 5 
+  },
+  add: { 
+    fontSize: 20, 
+    color: "#4caf50",
+    marginHorizontal: 5 
+  },
+  total: { 
+    fontSize: 18, 
     fontWeight: "bold", 
-    fontSize: 18 
+    textAlign: "center", 
+    marginTop: 20 
   },
 });

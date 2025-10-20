@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
+import {View, Text, FlatList, Image, StyleSheet, TouchableOpacity } from "react-native";
 import { useProdutos } from "../../Context/ProdutosContext";
 import { useCart } from "../../Context/CartContext";
 import CartBar from "../../components/CartBar";
@@ -10,12 +10,11 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      {/* FlatList ocupa a parte superior */}
       {produtos.length === 0 ? (
         <Text style={styles.empty}>Nenhum produto cadastrado.</Text>
       ) : (
         <FlatList
-          contentContainerStyle={{ paddingBottom: 80 }} // deixa espaço para o rodapé
+          contentContainerStyle={{ paddingBottom: 80 }} // espaço para o rodapé
           data={produtos}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
@@ -38,7 +37,7 @@ export default function HomeScreen({ navigation }) {
         />
       )}
 
-      {/* Rodapé fixo */}
+      {/* Rodapé do carrinho */}
       <View style={styles.cartBarWrapper}>
         <CartBar onPress={() => navigation.navigate("carrinho")} />
       </View>
@@ -51,7 +50,7 @@ const styles = StyleSheet.create({
     flex: 1 
   },
   empty: { 
-    textAlign: "center", 
+    textAlign: "center",
     marginTop: 50, 
     fontSize: 16, 
     color: "#666" 
@@ -65,11 +64,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginHorizontal: 16,
   },
-  imagem: { 
-    width: 64, 
-    height: 64, 
-    borderRadius: 8 
-  },
+  imagem: {
+     width: 64, 
+     height: 64, 
+     borderRadius: 8 
+    },
   info: { 
     marginLeft: 12, 
     justifyContent: "center" 

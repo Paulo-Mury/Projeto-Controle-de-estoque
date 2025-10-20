@@ -10,18 +10,34 @@ export const CartProvider = ({ children }) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
         return prev.map((item) =>
-          item.id === product.id ? { ...item, quantidade: item.quantidade + 1 } : item
+          item.id === product.id
+            ? { ...item, quantidade: item.quantidade + 1 }
+            : item
         );
       }
       return [...prev, { ...product, quantidade: 1 }];
     });
   };
 
+  const removeFromCart = (productId) => {
+    setCart((prev) =>
+      prev
+        .map((item) =>
+          item.id === productId
+            ? { ...item, quantidade: item.quantidade - 1 }
+            : item
+        )
+        .filter((item) => item.quantidade > 0)
+    );
+  };
+
   const getTotalItems = () => cart.reduce((sum, i) => sum + i.quantidade, 0);
   const getTotalPrice = () => cart.reduce((sum, i) => sum + i.preco * i.quantidade, 0);
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, getTotalItems, getTotalPrice }}>
+    <CartContext.Provider
+      value={{ cart, addToCart, removeFromCart, getTotalItems, getTotalPrice }}
+    >
       {children}
     </CartContext.Provider>
   );
