@@ -49,7 +49,6 @@ export default function CarrinhoScreen() {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    paddingTop: 50,  
     padding: 5
   },
   empty: { 

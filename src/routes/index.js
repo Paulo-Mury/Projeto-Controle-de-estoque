@@ -42,7 +42,11 @@ function HomeDrawer() {
       name="Usuarios" 
       component={UsuarioScreen} 
       />
-
+      
+      <Drawer.Screen
+      name="Carrinho"
+      component={CarrinhoScreen}
+      />
     </Drawer.Navigator>
   );
 }
