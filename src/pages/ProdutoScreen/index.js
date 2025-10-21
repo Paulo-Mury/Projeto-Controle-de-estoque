@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginVertical: 6,
     borderRadius: 8,
-    backgroundColor: "#f4f4f4",
+    backgroundColor: "#e0e0e0ff",
   },
   imagem: { 
     width: 64, 

@@ -16,7 +16,7 @@ function HomeDrawer() {
   
   return (
     <Drawer.Navigator
-      initialRouteName="Home"
+      initialRouteName="Loja"
         screenOptions={{
           headerStyle: {
             backgroundColor: '#2196F3',
@@ -28,10 +28,14 @@ function HomeDrawer() {
         }}
       >
       <Drawer.Screen
-      name="Home"
+      name="Loja"
       component={HomeScreen}
       />
       
+      <Drawer.Screen
+      name="Carrinho"
+      component={CarrinhoScreen}
+      />
 
       <Drawer.Screen 
       name="Produtos" 
@@ -39,14 +43,10 @@ function HomeDrawer() {
       />
 
       <Drawer.Screen 
-      name="Usuarios" 
+      name="Usuários" 
       component={UsuarioScreen} 
       />
       
-      <Drawer.Screen
-      name="Carrinho"
-      component={CarrinhoScreen}
-      />
     </Drawer.Navigator>
   );
 }
