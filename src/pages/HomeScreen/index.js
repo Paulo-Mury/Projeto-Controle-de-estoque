@@ -39,7 +39,7 @@ export default function HomeScreen({ navigation }) {
 
       {/* Rodapé do carrinho */}
       <View style={styles.cartBarWrapper}>
-        <CartBar onPress={() => navigation.navigate("carrinho")} />
+        <CartBar onPress={() => navigation.navigate("Carrinho")} />
       </View>
     </View>
   );
