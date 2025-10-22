@@ -1,93 +1,64 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager, create_access_token, jwt_required
-from db import conectar_banco
+import pymysql
 import bcrypt
-from dotenv import load_dotenv
-import os
 
-# =========================
-# Configuração do Flask
-# =========================
-load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
-app.config["JWT_SECRET_KEY"] = os.getenv("JWT_SECRET_KEY")
-jwt = JWTManager(app)
+# Conexão com MySQL
+db = pymysql.connect(
+    host='localhost',
+    user='root',
+    password='',
+    database='app_login'
+)
 
-# =========================
-# Rota de cadastro de usuário
-# =========================
-@app.route("/register", methods=["POST"])
-def register():
-    data = request.get_json()
-    nome = data.get("nome")
-    usuario = data.get("usuario")
-    senha = data.get("senha")
+cursor = db.cursor()
 
-    if not nome or not usuario or not senha:
-        return jsonify({"erro": "Preencha todos os campos"}), 400
-
-    hashed = bcrypt.hashpw(senha.encode("utf-8"), bcrypt.gensalt())
-
-    conn = conectar_banco()
-    cursor = conn.cursor()
-    try:
-        cursor.execute(
-            "INSERT INTO usuarios (nome, usuario, senha) VALUES (%s, %s, %s)",
-            (nome, usuario, hashed.decode("utf-8"))
-        )
-        conn.commit()
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
-    finally:
-        cursor.close()
-        conn.close()
-
-    return jsonify({"mensagem": "Usuário cadastrado com sucesso!"})
-
-# =========================
-# Rota de login
-# =========================
-@app.route("/login", methods=["POST"])
+# Rota para login
+@app.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
-    usuario = data.get("usuario")
-    senha = data.get("senha")
+    login = data.get('login')
+    senha = data.get('senha')
 
-    if not usuario or not senha:
-        return jsonify({"erro": "Preencha todos os campos"}), 400
+    # Buscar usuário no banco
+    cursor.execute("SELECT senha FROM usuarios WHERE login=%s", (login,))
+    result = cursor.fetchone()
 
-    conn = conectar_banco()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM usuarios WHERE usuario=%s", (usuario,))
-    user = cursor.fetchone()
-    cursor.close()
-    conn.close()
+    if not result:
+        return jsonify({'error': 'Login não encontrado!'}), 404
 
-    if user and bcrypt.checkpw(senha.encode("utf-8"), user["senha"].encode("utf-8")):
-        token = create_access_token(identity=user["id"])
-        return jsonify({"token": token, "nome": user["nome"], "usuario": user["usuario"]})
+    hashed_senha = result[0]
+
+    # Verificar senha
+    if bcrypt.checkpw(senha.encode('utf-8'), hashed_senha.encode('utf-8')):
+        return jsonify({'message': 'Login realizado com sucesso!'}), 200
     else:
-        return jsonify({"erro": "Usuário ou senha inválidos"}), 401
+        return jsonify({'error': 'Senha incorreta!'}), 401
 
-# =========================
-# Rota protegida: listar usuários
-# =========================
-@app.route("/usuarios", methods=["GET"])
-@jwt_required()
-def listar_usuarios():
-    conn = conectar_banco()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT id, nome, usuario FROM usuarios")
-    usuarios = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    return jsonify(usuarios)
 
-# =========================
-# Rodar servidor
-# =========================
-if __name__ == "__main__":
-    app.run(debug=True)
+# Rota para cadastro de usuário
+@app.route('/cadastrar', methods=['POST'])
+def cadastrar():
+    data = request.get_json()
+    login = data.get('login')
+    senha = data.get('senha')
+
+    # Verificar se login já existe
+    cursor.execute("SELECT * FROM usuarios WHERE login=%s", (login,))
+    if cursor.fetchone():
+        return jsonify({'error': 'Login já existente!'}), 400
+
+    # Criptografar senha
+    hashed_senha = bcrypt.hashpw(senha.encode('utf-8'), bcrypt.gensalt())
+
+    # Inserir no banco
+    cursor.execute("INSERT INTO usuarios (login, senha) VALUES (%s, %s)", (login, hashed_senha))
+    db.commit()
+
+    return jsonify({'message': 'Usuário cadastrado com sucesso!'}), 200
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000, debug=True)

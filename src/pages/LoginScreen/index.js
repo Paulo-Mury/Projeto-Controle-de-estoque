@@ -7,15 +7,31 @@ export default function LoginScreen(){
    const [login, setLogin] = useState('');
    const [senha, setSenha] = useState('');
    
-   const ValidacaoLogin = () => {
-     // Aqui você pode adicionar a lógica de autenticação
-     if (!login.trim() || !senha.trim()) {
-       Alert.alert('Erro', 'Por favor, preencha todos os campos.');
-       return;
-     }
-      // Se a autenticação for bem-sucedida, navegue para a tela inicial  
-      navigation.navigate('home');
-    };
+   const ValidacaoLogin = async () => {
+    if (!login.trim() || !senha.trim()) {
+      Alert.alert('Erro', 'Por favor, preencha todos os campos.');
+      return;
+    }
+
+    try {
+      const response = await fetch('http://192.168.200.71:5000/login', {  // Substitua SEU_IP pelo IP da sua máquina
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ login, senha })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        Alert.alert(data.message);
+        navigation.navigate('home'); // Navega para a tela home se login válido
+      } else {
+        Alert.alert(data.error); // Mostra erro do servidor (login não encontrado ou senha incorreta)
+      }
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
+    }
+  };
 
 return(
   <View style={styles.container}>
@@ -38,12 +54,6 @@ return(
       onPress={(ValidacaoLogin)} // Chame a função de validação ao pressionar o botão
     >
       <Text style={styles.acesso}>Acessar</Text>
-    </TouchableOpacity>
-    
-    <TouchableOpacity style={styles.esqueceu}
-      onPress={ () => navigation.navigate('')}  // Adicione a navegação para a tela de recuperação de senha
-    >
-      <Text style={styles.esqueceu}>Esqueceu a senha?</Text>
     </TouchableOpacity>
 
   </View>
