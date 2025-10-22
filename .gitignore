@@ -9,7 +9,7 @@ dist/
 web-build/
 expo-env.d.ts
 .env
-_pycache__/
+_pycache__
 # Native
 .kotlin/
 *.orig.*
