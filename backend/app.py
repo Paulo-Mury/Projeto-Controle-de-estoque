@@ -75,6 +75,50 @@ def remover_usuario(login):
     db.commit()
     return '', 204
 
+#Cadastro de produto
+@app.route('/produtos', methods=['POST'])
+def cadastrar_produto():
+    data = request.get_json()
+    nome = data.get('nome')
+    quantidade = data.get('quantidade')
+    preco = data.get('preco')
+
+    if not nome or quantidade is None or preco is None:
+        return jsonify({'error': 'Todos os campos são obrigatórios!'}), 400
+    
+    cursor.execute("INSERT INTO produtos (nome, quantidade, preco) VALUES (%s, %s, %s)",
+                  (nome, quantidade, preco))
+
+    db.commit()
+    return jsonify({'message': 'Produto cadastrado com sucesso!'}), 200
+
+# Remover produto
+@app.route('/produtos/<int:id>', methods=['DELETE'])
+def remover_produto(id):
+    cursor.execute("DELETE FROM produtos WHERE id=%s", (id,))
+    db.commit()
+    return jsonify({"message": "Produto removido com sucesso!"}), 200
+
+#Atualizar quantidade
+@app.route('/produtos/<int:id>', methods = ['PUT'])
+def atualizar_produto(id):
+    data = request.get_json()
+    quantidade = data.get('quantidade')
+    if quantidade is None:
+        return jsonify({'error': 'Quantidade obrigatória'}), 400
+    
+    cursor.execute("UPDATE produtos SET quantidade=%s WHERE id=%s", (quantidade, id))
+    db.commit()
+    return jsonify({'message': 'Quantidade atualizada!'})
+
+# Listar produtos
+@app.route('/produtos', methods=['GET'])
+def listar_produtos():
+    cursor.execute("SELECT id, nome, quantidade, preco FROM produtos")
+    resultado = cursor.fetchall()
+    produtos = [{"id": row[0], "nome": row[1], "quantidade": row[2], "preco": float(row[3])} for row in resultado]
+    return jsonify(produtos), 200
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
