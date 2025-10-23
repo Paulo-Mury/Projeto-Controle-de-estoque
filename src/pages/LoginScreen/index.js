@@ -14,24 +14,28 @@ export default function LoginScreen(){
     }
 
     try {
-      const response = await fetch('http://192.168.200.71:5000/login', {  // Substitua SEU_IP pelo IP da sua máquina
+      const response = await fetch('http://192.168.200.64:5000/login', {  // Substitua SEU_IP pelo IP da sua máquina
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ login, senha })
       });
 
-      const data = await response.json();
+     let data = null;
+        try {
+          data = await response.json();
+        } catch (e) {
+          data = {}; // se o servidor não mandou JSON
+        }
 
-      if (response.ok) {
-        Alert.alert(data.message);
-        navigation.navigate('home'); // Navega para a tela home se login válido
-      } else {
-        Alert.alert(data.error); // Mostra erro do servidor (login não encontrado ou senha incorreta)
+        if (response.ok) {
+          navigation.navigate('home'); // só navega, sem alert
+        } else {
+          Alert.alert('Erro', data.error || 'Falha no login.');
+        }
+      } catch (error) {
+        Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
       }
-    } catch (error) {
-      Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
-    }
-  };
+    };
 
 return(
   <View style={styles.container}>

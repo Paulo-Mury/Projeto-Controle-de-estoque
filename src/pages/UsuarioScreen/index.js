@@ -1,37 +1,91 @@
 import React, { useState, useRef } from "react";
-import {
-  View,
-  Text,
-  Button,
-  Modal,
-  TextInput,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-} from "react-native";
-import { useFuncionario } from "../../Context/UsuarioContext";
+import {View, Text, Button, Modal, TextInput, 
+  FlatList, TouchableOpacity, StyleSheet, Alert } from "react-native";
+import { useEffect } from "react";
+
 
 export default function UsuarioScreen() {
-  const { Funcionario, adicionarFuncionario, removerFuncionario } = useFuncionario();
   const [modalVisible, setModalVisible] = useState(false);
   const [nome, setNome] = useState("");
   const [senha, setSenha] = useState("");
+  const [usuarios, setUsuarios] = useState([]);
   const flatListRef = useRef(null);
 
-  const handleSalvar = () => {
+  const SERVER_URL = "http://192.168.200.64:5000"; // IP do seu servidor Flask
+
+  // Carrega usuários do servidor ao iniciar a tela
+  useEffect(() => {
+    const fetchUsuarios = async () => {
+      try {
+        const res = await fetch(`${SERVER_URL}/usuarios`);
+        const data = await res.json();
+        setUsuarios(data.map(u => ({ id: Date.now() + Math.random(), nome: u.nome, senha: u.senha })));
+      } catch (err) {
+        Alert.alert("Erro", "Não foi possível carregar os usuários.");
+      }
+    };
+    fetchUsuarios();
+  }, []);
+
+  // Função para cadastrar usuário
+  const handleSalvar = async () => {
     if (!nome || !senha) {
       Alert.alert("Erro", "Preencha todos os campos!");
       return;
     }
 
-    adicionarFuncionario(nome, senha);
-    setModalVisible(false);
-    setNome("");
-    setSenha("");
+    try {
+      const response = await fetch(`${SERVER_URL}/cadastrar`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login: nome, senha }),
+      });
 
-    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 200);
+      const data = await response.json();
+
+      if (response.ok) {
+        Alert.alert("Sucesso", data.message);
+        setUsuarios([...usuarios, { id: Date.now(), nome, senha }]);
+        setModalVisible(false);
+        setNome("");
+        setSenha("");
+
+        setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 200);
+      } else {
+        Alert.alert("Erro", data.error || "Falha ao cadastrar usuário.");
+      }
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Erro", "Não foi possível conectar ao servidor.");
+    }
   };
+
+  // Função para remover usuário
+  const handleRemover = async (login) => {
+    Alert.alert("Remover", "Deseja remover este usuário?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Remover",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            const res = await fetch(`${SERVER_URL}/usuarios/${login}`, {
+              method: "DELETE",
+            });
+
+            if (res.ok) {
+              setUsuarios(usuarios.filter(u => u.nome !== login));
+            } else {
+              Alert.alert("Erro", "Não foi possível remover o usuário.");
+            }
+          } catch (err) {
+            Alert.alert("Erro", "Falha na conexão com o servidor.");
+          }
+        },
+      },
+    ]);
+  };
+
 
   return (
     <View style={styles.container}>
@@ -39,7 +93,7 @@ export default function UsuarioScreen() {
 
       <FlatList
         ref={flatListRef}
-        data={Funcionario}
+        data={usuarios}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
           <View style={styles.item}>
@@ -47,14 +101,7 @@ export default function UsuarioScreen() {
               <Text style={styles.nome}>{item.nome}</Text>
               <Text>Senha: {item.senha}</Text>
             </View>
-            <TouchableOpacity
-              style={styles.deleteBtn}
-              onPress={() =>
-                Alert.alert("Remover", "Deseja remover este usuário?", [
-                  { text: "Cancelar", style: "cancel" },
-                  { text: "Remover", style: "destructive", onPress: () => removerFuncionario(item.id) },
-                ])
-              }>
+            <TouchableOpacity style={styles.deleteBtn} onPress={() => handleRemover(item.nome)}>
               <Text style={styles.deleteText}>X</Text>
             </TouchableOpacity>
           </View>

@@ -3,13 +3,15 @@
 # dependencies
 node_modules/
 
+#banco de dados
+.env
+
 # Expo
 .expo/
 dist/
 web-build/
 expo-env.d.ts
-.env
-_pycache__
+
 # Native
 .kotlin/
 *.orig.*

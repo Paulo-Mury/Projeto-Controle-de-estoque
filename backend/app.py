@@ -28,15 +28,23 @@ def login():
     result = cursor.fetchone()
 
     if not result:
-        return jsonify({'error': 'Login não encontrado!'}), 404
+        return jsonify({'error': 'Login ou senha incorreto'}), 401
 
     hashed_senha = result[0]
 
     # Verificar senha
     if bcrypt.checkpw(senha.encode('utf-8'), hashed_senha.encode('utf-8')):
-        return jsonify({'message': 'Login realizado com sucesso!'}), 200
+        return '', 200
     else:
-        return jsonify({'error': 'Senha incorreta!'}), 401
+        return jsonify({'error': 'Login ou senha incorreto!'}), 401
+
+# Rota para listar usuários
+@app.route('/usuarios', methods=['GET'])
+def listar_usuarios():
+    cursor.execute("SELECT login, senha FROM usuarios")
+    resultado = cursor.fetchall()
+    usuarios = [{"nome": row[0], "senha": row[1]} for row in resultado]
+    return jsonify(usuarios), 200
 
 
 # Rota para cadastro de usuário
@@ -59,6 +67,14 @@ def cadastrar():
     db.commit()
 
     return jsonify({'message': 'Usuário cadastrado com sucesso!'}), 200
+
+# Rota para remover usuário
+@app.route('/usuarios/<login>', methods=['DELETE'])
+def remover_usuario(login):
+    cursor.execute("DELETE FROM usuarios WHERE login=%s", (login,))
+    db.commit()
+    return '', 204
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
