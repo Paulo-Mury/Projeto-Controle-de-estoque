@@ -12,7 +12,7 @@ export default function App() {
   return (
   <ProdutosProvider>
    <NavigationContainer>
-    <StatusBar backgroundColor="#38A69D" barSyle="light-content"/>
+    <StatusBar backgroundColor="#38A69D" barStyle="light-content"/>
     <Routes/>
    </NavigationContainer>
   </ProdutosProvider>
