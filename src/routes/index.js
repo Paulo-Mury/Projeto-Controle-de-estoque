@@ -6,6 +6,7 @@ import HomeScreen from '../pages/HomeScreen'
 import ProdutoScreen from '../pages/ProdutoScreen'
 import UsuarioScreen from '../pages/UsuarioScreen'
 import CarrinhoScreen from '../pages/CarrinhoScreen'
+import Logout from '../pages/LogoutScreen';
 
 import { CartProvider } from '../Context/CartContext';
 import { UsuarioProvider } from '../Context/UsuarioContext';
@@ -24,7 +25,7 @@ function HomeDrawer() {
           },
           headerTintColor: '#f1ededff',
           headerTitleStyle: {
-            fontWeight: 'bold',
+          fontWeight: 'bold',
           },
         }}
       >
@@ -46,6 +47,11 @@ function HomeDrawer() {
       <Drawer.Screen 
       name="Usuários" 
       component={UsuarioScreen} 
+      />
+
+      <Drawer.Screen 
+      name="Sair" 
+      component={Logout} 
       />
       
     </Drawer.Navigator>
