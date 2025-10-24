@@ -48,8 +48,8 @@ export default function HomeScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: { 
     flex: 1,
-    padding: 5 
-
+    paddingLeft: 6,
+    paddingRight: 6
   },
   empty: { 
     textAlign: "center",
@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     alignItems: "center",
+    marginTop: 5,
   },
   imagem: {
      width: 64, 

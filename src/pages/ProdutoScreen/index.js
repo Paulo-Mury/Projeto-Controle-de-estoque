@@ -112,13 +112,15 @@ export default function ProdutoScreen() {
 
 const styles = StyleSheet.create({
   container: { 
-    flex: 1, padding: 16 
+    flex: 1, 
+    paddingLeft: 6,
+    paddingRight:6 
   },
   item: { 
     flexDirection: "row", 
     alignItems: "center", 
     padding: 10,
-    marginVertical: 6,
+    marginBottom: 5,
     borderRadius: 8, 
     backgroundColor: "#e0e0e0ff" 
   },

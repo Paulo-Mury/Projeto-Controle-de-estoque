@@ -49,7 +49,8 @@ export default function CarrinhoScreen() {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    padding: 5
+    paddingLeft: 6,
+    paddingRight:6
   },
   empty: { 
     textAlign: "center", 
@@ -60,11 +61,11 @@ const styles = StyleSheet.create({
   },
   item: {
     flexDirection: "row",
-    marginBottom: 10,
     alignItems: "center",
     backgroundColor: "#e0e0e0ff",
     padding: 10,
     borderRadius: 8,
+    marginTop:5
   },
   imagem: { 
     width: 64, 
