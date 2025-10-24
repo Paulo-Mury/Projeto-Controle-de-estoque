@@ -1,16 +1,6 @@
 import React, { useState, useRef } from "react";
-import {
-  View,
-  Text,
-  Button,
-  Modal,
-  TextInput,
-  FlatList,
-  TouchableOpacity,
-  Image,
-  StyleSheet,
-  Alert,
-} from "react-native";
+import {View, Text, Button, Modal, TextInput,
+  FlatList, TouchableOpacity, Image, StyleSheet, Alert } from "react-native";
 import { useProdutos } from "../../Context/ProdutosContext";
 
 export default function ProdutoScreen() {

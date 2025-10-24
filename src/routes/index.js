@@ -9,7 +9,6 @@ import CarrinhoScreen from '../pages/CarrinhoScreen'
 import Logout from '../pages/LogoutScreen';
 
 import { CartProvider } from '../Context/CartContext';
-import { UsuarioProvider } from '../Context/UsuarioContext';
 
 const Drawer = createDrawerNavigator();
 const Stack = createNativeStackNavigator();
@@ -62,7 +61,6 @@ function HomeDrawer() {
 export default function Routes(){
   return(
    <CartProvider>
-    <UsuarioProvider>
     <Stack.Navigator>
       <Stack.Screen
         name="welcome"
@@ -85,7 +83,6 @@ export default function Routes(){
         options={{ headerShown: false}}
       />
     </Stack.Navigator>
-   </UsuarioProvider>
    </CartProvider>
 )
 }
