@@ -1,10 +1,10 @@
 import React, { useState, useRef } from "react";
-import {View, Text, Button, Modal, TextInput,
+import { View, Text, Button, Modal, TextInput,
   FlatList, TouchableOpacity, Image, StyleSheet, Alert } from "react-native";
 import { useProdutos } from "../../Context/ProdutosContext";
 
 export default function ProdutoScreen() {
-  const { produtos, adicionarProduto, removerProduto } = useProdutos();
+  const { produtos, adicionarProduto, removerProduto, atualizarQuantidade } = useProdutos();
   const [modalVisible, setModalVisible] = useState(false);
   const [nome, setNome] = useState("");
   const [quantidade, setQuantidade] = useState("");
@@ -17,13 +17,19 @@ export default function ProdutoScreen() {
       return;
     }
 
-    adicionarProduto(nome, quantidade, preco);
+    const quantidadeNumber = parseInt(quantidade);
+    const precoNumber = parseFloat(preco.replace(",", "."));
+
+    if (isNaN(quantidadeNumber) || isNaN(precoNumber)) {
+      Alert.alert("Quantidade ou preço inválido!");
+      return;
+    }
+
+    adicionarProduto(nome, quantidadeNumber, precoNumber);
     setModalVisible(false);
     setNome("");
     setQuantidade("");
     setPreco("");
-
-    setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 200);
   };
 
   return (
@@ -39,17 +45,30 @@ export default function ProdutoScreen() {
             <Image source={item.imagem} style={styles.imagem} />
             <View style={styles.info}>
               <Text style={styles.nome}>{item.nome}</Text>
-              <Text>Qtd: {item.quantidade}</Text>
+              <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
+                <TouchableOpacity
+                  style={styles.qtdBtn}
+                  onPress={() => atualizarQuantidade(item.id, item.quantidade - 1)}
+                >
+                  <Text style={styles.qtdText}>-</Text>
+                </TouchableOpacity>
+                <Text style={styles.qtdLabel}>{item.quantidade}</Text>
+                <TouchableOpacity
+                  style={styles.qtdBtn}
+                  onPress={() => atualizarQuantidade(item.id, item.quantidade + 1)}
+                >
+                  <Text style={styles.qtdText}>+</Text>
+                </TouchableOpacity>
+              </View>
               <Text>R$ {item.preco.toFixed(2)}</Text>
             </View>
             <TouchableOpacity
               style={styles.deleteBtn}
-              onPress={() =>
-                Alert.alert("Remover", "Deseja remover?", [
-                  { text: "Cancelar", style: "cancel" },
-                  { text: "Remover", style: "destructive", onPress: () => removerProduto(item.id) },
-                ])
-              }>
+              onPress={() => Alert.alert("Remover", "Deseja remover?", [
+                { text: "Cancelar", style: "cancel" },
+                { text: "Remover", style: "destructive", onPress: () => removerProduto(item.id) }
+              ])}
+            >
               <Text style={styles.deleteText}>X</Text>
             </TouchableOpacity>
           </View>
@@ -59,12 +78,12 @@ export default function ProdutoScreen() {
       <Modal visible={modalVisible} animationType="slide">
         <View style={styles.modal}>
           <Text style={styles.titulo}>Cadastrar Produto</Text>
-          <TextInput 
-          style={styles.input} 
-          placeholder="Produto"
-          placeholderTextColor="#807e7eff"
-          value={nome} 
-          onChangeText={setNome}
+          <TextInput
+            style={styles.input}
+            placeholder="Produto"
+            placeholderTextColor="#807e7eff"
+            value={nome}
+            onChangeText={setNome}
           />
           <TextInput
             style={styles.input}
@@ -93,16 +112,15 @@ export default function ProdutoScreen() {
 
 const styles = StyleSheet.create({
   container: { 
-    flex: 1, 
-    padding: 16 
+    flex: 1, padding: 16 
   },
-  item: {
-    flexDirection: "row",
-    alignItems: "center",
+  item: { 
+    flexDirection: "row", 
+    alignItems: "center", 
     padding: 10,
     marginVertical: 6,
-    borderRadius: 8,
-    backgroundColor: "#e0e0e0ff",
+    borderRadius: 8, 
+    backgroundColor: "#e0e0e0ff" 
   },
   imagem: { 
     width: 64, 
@@ -115,8 +133,8 @@ const styles = StyleSheet.create({
   },
   nome: { 
     fontWeight: "bold", 
-    ontSize: 16, 
-    color:"black",
+    fontSize: 16, 
+    color:"black" 
   },
   deleteBtn: { 
     backgroundColor: "#e74c3c", 
@@ -138,12 +156,29 @@ const styles = StyleSheet.create({
     marginBottom: 12, 
     textAlign: "center" 
   },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    padding: 10,
-    marginBottom: 10,
-    borderRadius: 6,
-    color:"black",
+  input: { 
+    borderWidth: 1, 
+    borderColor: "#ccc", 
+    padding: 10, 
+    marginBottom: 10, 
+    borderRadius: 6, 
+    color:"black" 
+  },
+  qtdBtn: { 
+    backgroundColor: "#3498db", 
+    paddingHorizontal: 8, 
+    paddingVertical: 4, 
+    borderRadius: 4, 
+    marginHorizontal: 4 
+  },
+  qtdText: { 
+    color: "#fff", 
+    fontWeight: "bold", 
+    fontSize: 16 
+  },
+  qtdLabel: { 
+    fontSize: 16, 
+    fontWeight: "bold", 
+    marginHorizontal: 4 
   },
 });

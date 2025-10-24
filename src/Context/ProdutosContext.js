@@ -1,9 +1,8 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { Alert } from "react-native";
 
-// cria o contexto
 const ProdutosContext = createContext();
 
-// mapa de imagens fixo
 const imageMap = {
   controle: require("../assets/controle.png"),
   camera: require("../assets/camera.jpg"),
@@ -18,53 +17,86 @@ const imageMap = {
   default: require("../assets/logo.png"),
 };
 
-// função pra escolher imagem conforme o nome
 const escolherImagem = (nomeProduto) => {
   const nome = nomeProduto.toLowerCase();
-
   if (nome.includes("controle")) return imageMap.controle;
   if (nome.includes("câmera") || nome.includes("camera")) return imageMap.camera;
   if (nome.includes("motor")) return imageMap.motor;
   if (nome.includes("dvr") || nome.includes("gravador")) return imageMap.dvr;
   if (nome.includes("tdmi") || nome.includes("interfone")) return imageMap.tdmi;
   if (nome.includes("dvr8") || nome.includes("8 canais")) return imageMap.dvr8;
-  if (nome.includes("dvr16") || nome.includes("16 Canais")) return imageMap.dvr16;
-  if (nome.includes("cameradome") || nome.includes("Dome")) return imageMap.camerad;
-  if (nome.includes("MotorBas") || nome.includes("Basculante")) return imageMap.Motorbas;
-  if (nome.includes("MotorDes") || nome.includes("Deslizantes")) return imageMap.motorDes;
-
+  if (nome.includes("dvr16") || nome.includes("16 canais")) return imageMap.dvr16;
+  if (nome.includes("cameradome") || nome.includes("dome")) return imageMap.camerad;
+  if (nome.includes("motorbas") || nome.includes("basculante")) return imageMap.Motorbas;
+  if (nome.includes("motordes") || nome.includes("deslizantes")) return imageMap.motorDes;
   return imageMap.default;
 };
 
-// componente Provider — guarda o estado global
 export const ProdutosProvider = ({ children }) => {
   const [produtos, setProdutos] = useState([]);
+  const API_URL = "http://192.168.200.64:5000"; // Substitua pelo IP do seu servidor
 
-  // adiciona novo produto
-  const adicionarProduto = (nome, quantidade, preco) => {
-    const novoProduto = {
-      id: Date.now(),
-      nome: nome.trim(),
-      quantidade: Number(quantidade),
-      preco: Number(preco.replace(",", ".")),
-      imagem: escolherImagem(nome),
-    };
-
-    setProdutos((prev) => [...prev, novoProduto]);
+  const carregarProdutos = async () => {
+    try {
+      const res = await fetch(`${API_URL}/produtos`);
+      const data = await res.json();
+      setProdutos(data.map(p => ({ ...p, imagem: escolherImagem(p.nome) })));
+    } catch (error) {
+      console.log("Erro ao carregar produtos:", error);
+      Alert.alert("Erro", "Não foi possível carregar os produtos.");
+    }
   };
 
-  // remove produto
-  const removerProduto = (id) => {
-    setProdutos((prev) => prev.filter((p) => p.id !== id));
+  const adicionarProduto = async (nome, quantidade, preco) => {
+    try {
+      const res = await fetch(`${API_URL}/produtos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, quantidade, preco }),
+      });
+      if (!res.ok) throw new Error("Erro ao adicionar produto");
+      await carregarProdutos();
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Erro", "Não foi possível adicionar o produto.");
+    }
   };
 
-  // exporta valores e funções
+  const removerProduto = async (id) => {
+    try {
+      const res = await fetch(`${API_URL}/produtos/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error("Erro ao remover produto");
+      await carregarProdutos();
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Erro", "Não foi possível remover o produto.");
+    }
+  };
+
+  const atualizarQuantidade = async (id, quantidade) => {
+    try {
+      const res = await fetch(`${API_URL}/produtos/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantidade }),
+      });
+      if (!res.ok) throw new Error("Erro ao atualizar quantidade");
+      await carregarProdutos();
+    } catch (error) {
+      console.log(error);
+      Alert.alert("Erro", "Não foi possível atualizar a quantidade.");
+    }
+  };
+
+  useEffect(() => {
+    carregarProdutos();
+  }, []);
+
   return (
-    <ProdutosContext.Provider value={{ produtos, adicionarProduto, removerProduto }}>
+    <ProdutosContext.Provider value={{ produtos, adicionarProduto, removerProduto, atualizarQuantidade }}>
       {children}
     </ProdutosContext.Provider>
   );
 };
 
-// hook pra usar facilmente nas telas
 export const useProdutos = () => useContext(ProdutosContext);
