@@ -1,6 +1,25 @@
 import React, { createContext, useContext, useState } from "react";
+import { Button } from 'react-native';
+import { VendasContext } from '../Context/Vendascontext';
+import { ProdutosContext } from '../Context/ProdutosContext';
 
 const CartContext = createContext();
+
+
+export default function ExemploVenda() {
+  const { registrarVenda } = useContext(VendasContext);
+  const { produtos } = useContext(ProdutosContext);
+
+  const venderProduto = () => {
+    const produto = produtos[0]; // exemplo: o primeiro produto
+    const funcionario = 'João Silva';
+
+    registrarVenda(produto.id, 3, produto.preco, funcionario);
+    alert('Venda registrada!');
+  };
+
+  return <Button title="Registrar Venda" onPress={venderProduto} />;
+}
 
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState([]);
