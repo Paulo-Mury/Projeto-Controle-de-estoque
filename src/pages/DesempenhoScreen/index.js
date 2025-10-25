@@ -1,7 +1,7 @@
 import React, { useContext, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
-import { ProdutosContext } from '../Context/ProdutosContext';
-import { VendasContext } from '../Context/VendasContext';
+import { ProdutosContext } from '../../Context/ProdutosContext';
+import { VendasContext } from '../../Context/Vendascontext';
 import { BarChart, LineChart } from 'react-native-chart-kit';
 
 export default function DesempenhoScreen() {
