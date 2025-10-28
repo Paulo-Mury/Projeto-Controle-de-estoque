@@ -34,7 +34,7 @@ const escolherImagem = (nomeProduto) => {
 
 export const ProdutosProvider = ({ children }) => {
   const [produtos, setProdutos] = useState([]);
-  const API_URL = "http://192.168.200.64:5000"; // Substitua pelo IP do seu servidor
+  const API_URL = "https://unbusinesslike-wesley-sensuously.ngrok-free.dev"; // Substitua pelo IP do seu servidor
 
   const carregarProdutos = async () => {
     try {
