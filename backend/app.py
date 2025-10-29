@@ -16,7 +16,7 @@ db = pymysql.connect(
     user=os.getenv("DB_USER"),
     password=os.getenv("DB_PASSWORD"),
     database=os.getenv("DB_NAME"),
-    port=3306
+    port=int(os.getenv("DB_PORT"))
 )
 
 cursor = db.cursor()
@@ -126,4 +126,4 @@ def listar_produtos():
 
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=int(os.environ.get('PORT')), debug=True)
