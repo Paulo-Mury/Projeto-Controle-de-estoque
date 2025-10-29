@@ -1,6 +1,6 @@
-flask
-pymysql
-flask-cors
+Flask
+PyMySQL
+Flask-Cors
 flask-jwt-extended
 mysql-connector-python
 python-dotenv
