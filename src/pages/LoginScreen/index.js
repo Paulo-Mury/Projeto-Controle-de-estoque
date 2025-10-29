@@ -14,7 +14,7 @@ export default function LoginScreen(){
     }
 
     try {
-      const response = await fetch('http:// 192.168.1.20:5000/login', {  // Substitua SEU_IP pelo IP da sua máquina
+      const response = await fetch('http://192.168.1.20:5000/login', {  // Substitua SEU_IP pelo IP da sua máquina
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ login, senha })

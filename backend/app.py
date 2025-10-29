@@ -20,7 +20,7 @@ cursor = db.cursor()
 @app.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
-    login = data.get('login')
+    login = data.get('nome')
     senha = data.get('senha')
 
     # Buscar usuário no banco
