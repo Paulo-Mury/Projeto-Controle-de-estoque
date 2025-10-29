@@ -34,7 +34,7 @@ const escolherImagem = (nomeProduto) => {
 
 export const ProdutosProvider = ({ children }) => {
   const [produtos, setProdutos] = useState([]);
-  const API_URL = "http://asc-production.up.railway.app "; // Substitua pelo IP do seu servidor
+  const API_URL = "http://asc-production.up.railway.app"; // Substitua pelo IP do seu servidor
 
   const carregarProdutos = async () => {
     try {
