@@ -89,8 +89,18 @@ export const ProdutosProvider = ({ children }) => {
   };
 
   useEffect(() => {
-    carregarProdutos();
-  }, []);
+  const carregarProdutos = async () => {
+    try {
+      const response = await fetch(`${API_URL}/produtos`);
+      const data = await response.json();
+      console.log("📦 Resposta da API:", data); // 👈 veja o que chega aqui
+      setProdutos(data);
+    } catch (error) {
+      console.error("Erro ao carregar produtos:", error);
+    }
+  };
+  carregarProdutos();
+}, []);
 
   return (
     <ProdutosContext.Provider value={{ produtos, adicionarProduto, removerProduto, atualizarQuantidade }}>
