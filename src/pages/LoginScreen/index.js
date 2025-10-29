@@ -14,7 +14,7 @@ export default function LoginScreen(){
     }
 
     try {
-      const response = await fetch('http://asc-production.up.railway.app/login', {  // Substitua SEU_IP pelo IP da sua máquina
+      const response = await fetch('https://asc-production.up.railway.app/login', {  // Substitua SEU_IP pelo IP da sua máquina
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ login, senha })
