@@ -7,7 +7,6 @@ import ProdutoScreen from '../pages/ProdutoScreen'
 import UsuarioScreen from '../pages/UsuarioScreen'
 import CarrinhoScreen from '../pages/CarrinhoScreen'
 import LogoutScreen from '../pages/LogoutScreen';
-import DesempenhoScreen from '../pages/DesempenhoScreen'
 
 import { CartProvider } from '../Context/CartContext';
 
@@ -49,11 +48,6 @@ function HomeDrawer() {
       component={UsuarioScreen} 
       />
       
-      <Drawer.Screen 
-      name="Dashboard" 
-      component={DesempenhoScreen} 
-      />
-
       <Drawer.Screen 
       name="Sair" 
       component={LogoutScreen} 
