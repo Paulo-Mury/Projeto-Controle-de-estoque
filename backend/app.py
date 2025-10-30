@@ -25,7 +25,7 @@ cursor = db.cursor()
 @app.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
-    login = data.get('nome')
+    login = data.get('login')
     senha = data.get('senha')
 
     # Buscar usuário no banco
@@ -59,15 +59,13 @@ def cadastrar():
     login = data.get('login')
     senha = data.get('senha')
 
-    # Verificar se login já existe
     cursor.execute("SELECT * FROM usuarios WHERE login=%s", (login,))
     if cursor.fetchone():
         return jsonify({'error': 'Login já existente!'}), 400
 
-    # Criptografar senha
-    hashed_senha = bcrypt.hashpw(senha.encode('utf-8'), bcrypt.gensalt())
+    # Hash da senha
+    hashed_senha = bcrypt.hashpw(senha.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
 
-    # Inserir no banco
     cursor.execute("INSERT INTO usuarios (login, senha) VALUES (%s, %s)", (login, hashed_senha))
     db.commit()
 
