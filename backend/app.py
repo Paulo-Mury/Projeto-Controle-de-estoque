@@ -123,9 +123,3 @@ def listar_produtos():
     resultado = cursor.fetchall()
     produtos = [{"id": row[0], "nome": row[1], "quantidade": row[2], "preco": float(row[3])} for row in resultado]
     return jsonify(produtos), 200
-
-
-if __name__ == "__main__":
-    import os
-    port = int(os.environ.get("PORT", 5000))  # Railway fornece PORT automaticamente
-    app.run(host="0.0.0.0", port=port)
