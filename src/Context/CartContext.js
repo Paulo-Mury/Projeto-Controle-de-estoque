@@ -52,10 +52,13 @@ export const CartProvider = ({ children }) => {
 
   const getTotalItems = () => cart.reduce((sum, i) => sum + i.quantidade, 0);
   const getTotalPrice = () => cart.reduce((sum, i) => sum + i.preco * i.quantidade, 0);
-
+  const clearCart = () => {
+    setCart([]);
+  };
+  
   return (
     <CartContext.Provider
-      value={{ cart, addToCart, removeFromCart, getTotalItems, getTotalPrice }}
+      value={{ cart, addToCart, removeFromCart, getTotalItems, getTotalPrice, clearCart, }}
     >
       {children}
     </CartContext.Provider>

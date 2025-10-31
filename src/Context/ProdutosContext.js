@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { Alert } from "react-native";
 
 const ProdutosContext = createContext();
@@ -33,10 +33,10 @@ const escolherImagem = (nomeProduto) => {
 };
 
 export const ProdutosProvider = ({ children }) => {
-  const [produtos, setProdutos] = useState([])
+  const [produtos, setProdutos] = useState([]);
+  const produtosNotificados = useRef(new Set()); // produtos já notificados
 
-  const API_URL = "http://192.168.200.64:5000"; // Substitua pelo IP do seu servidor
-
+  const API_URL = "http://192.168.200.64:5000";
 
   const carregarProdutos = async () => {
     try {
@@ -94,8 +94,35 @@ export const ProdutosProvider = ({ children }) => {
     carregarProdutos();
   }, []);
 
+  // ALERTA GLOBAL DE ESTOQUE BAIXO
+  useEffect(() => {
+    // Filtra produtos com estoque baixo e que ainda não foram notificados
+    const produtosBaixoEstoque = produtos.filter(
+      (p) => p.quantidade <= 10 && !produtosNotificados.current.has(p.id)
+    );
+
+    if (produtosBaixoEstoque.length > 0) {
+      const nomes = produtosBaixoEstoque
+        .map((p) => `${p.nome} (${p.quantidade})`)
+        .join(", ");
+      Alert.alert(
+        "Atenção",
+        `Estoque acabando dos seguintes produtos: ${nomes}`
+      );
+
+      produtosBaixoEstoque.forEach((p) => produtosNotificados.current.add(p.id));
+    }
+
+    // Remove da lista de notificados produtos que subiram acima de 10
+    produtos.forEach((p) => {
+      if (p.quantidade > 10 && produtosNotificados.current.has(p.id)) {
+        produtosNotificados.current.delete(p.id);
+      }
+    });
+  }, [produtos]);
+
   return (
-    <ProdutosContext.Provider value={{ produtos, adicionarProduto, removerProduto, atualizarQuantidade }}>
+    <ProdutosContext.Provider value={{ produtos, carregarProdutos, adicionarProduto, removerProduto, atualizarQuantidade }}>
       {children}
     </ProdutosContext.Provider>
   );

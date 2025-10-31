@@ -6,11 +6,59 @@ import {
   Image,
   TouchableOpacity,
   StyleSheet,
+  Alert,
 } from "react-native";
 import { useCart } from "../../Context/CartContext";
+import { useProdutos } from "../../Context/ProdutosContext";
 
 export default function CarrinhoScreen() {
-  const { cart, addToCart, removeFromCart, getTotalPrice } = useCart();
+  const { cart, addToCart, removeFromCart, getTotalPrice, clearCart } = useCart();
+  const { carregarProdutos } = useProdutos(); // <-- aqui
+
+  const confirmarCompra = async () => {
+    if (cart.length === 0) {
+      Alert.alert("Carrinho vazio", "Adicione produtos antes de confirmar a compra.");
+      return;
+    }
+
+    Alert.alert(
+      "Confirmar compra",
+      "Deseja realmente finalizar a compra?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Confirmar",
+          onPress: async () => {
+            try {
+              const response = await fetch("http://192.168.200.64:5000/vendas", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  itens: cart.map((item) => ({
+                    id: item.id,
+                    quantidade: item.quantidade,
+                  })),
+                }),
+              });
+
+              const data = await response.json();
+
+              if (response.ok) {
+                Alert.alert("✅ Sucesso", "Compra confirmada com sucesso!");
+                clearCart(); // limpa o carrinho
+                await carregarProdutos(); // <-- atualiza o estoque
+              } else {
+                Alert.alert("❌ Erro", data.error || "Falha ao confirmar compra.");
+              }
+            } catch (error) {
+              console.error(error);
+              Alert.alert("Erro de conexão", "Não foi possível conectar ao servidor.");
+            }
+          },
+        },
+      ]
+    );
+  };
 
   return (
     <View style={styles.container}>
@@ -41,7 +89,13 @@ export default function CarrinhoScreen() {
         />
       )}
 
-      <Text style={styles.total}>Total: R$ {getTotalPrice().toFixed(2)}</Text>
+      {cart.length > 0 && (
+        <TouchableOpacity style={styles.botaoConfirmar} onPress={confirmarCompra}>
+          <Text style={styles.total}>Total: R$ {getTotalPrice().toFixed(2)}</Text>
+        </TouchableOpacity>
+      )}
+
+      
     </View>
   );
 }
@@ -50,7 +104,7 @@ const styles = StyleSheet.create({
   container: { 
     flex: 1, 
     paddingLeft: 6,
-    paddingRight:6
+    paddingRight: 6,
   },
   empty: { 
     textAlign: "center", 
@@ -65,7 +119,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#e0e0e0ff",
     padding: 10,
     borderRadius: 8,
-    marginTop:5
+    marginTop: 5,
   },
   imagem: { 
     width: 64, 
@@ -92,18 +146,20 @@ const styles = StyleSheet.create({
     fontSize: 20,
     marginHorizontal: 5 
   },
+  botaoConfirmar: {
+    bottom:100,
+  },
+
   total: { 
     fontSize: 18, 
     fontWeight: "bold", 
     textAlign: "center",
     position: "absolute",
-    padding: 20,
-    bottom: 0,
+    padding: 25,
     left: 0,
     right: 0,
     color: "#fff",
     backgroundColor: "#517da1ff",
-    borderTopWidth: 1,
-    borderTopColor: "#ccc",
+    borderRadius:50,
   },
 });

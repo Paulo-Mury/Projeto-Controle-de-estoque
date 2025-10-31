@@ -4,6 +4,8 @@ import pymysql
 import bcrypt
 from dotenv import load_dotenv
 import os
+import pandas as pd
+from Dashboard_Prod import gerar_dashboard
 
 app = Flask(__name__)
 CORS(app)
@@ -122,7 +124,53 @@ def listar_produtos():
     produtos = [{"id": row[0], "nome": row[1], "quantidade": row[2], "preco": float(row[3])} for row in resultado]
     return jsonify(produtos), 200
 
+# ---------------- Dashboard ----------------
+@app.route('/dashboard', methods=['GET'])
+def dashboard():
+    df_vendas = pd.read_sql("SELECT * FROM vendas", db)
+    df_produtos = pd.read_sql("SELECT id, nome FROM produtos", db)
+    resultado = gerar_dashboard(df_vendas, df_produtos)
+    return jsonify(resultado), 200
+
+@app.route('/vendas', methods=['POST'])
+def registrar_venda():
+    data = request.get_json()
+    itens = data.get('itens')  # lista de produtos [{id, quantidade}, ...]
+
+    if not itens or not isinstance(itens, list):
+        return jsonify({'error': 'Carrinho vazio ou formato inválido!'}), 400
+
+    for item in itens:
+        produto_id = item.get('id')
+        quantidade = item.get('quantidade')
+
+        # Verifica se o produto existe
+        cursor.execute("SELECT preco, quantidade FROM produtos WHERE id=%s", (produto_id,))
+        produto = cursor.fetchone()
+        if not produto:
+            return jsonify({'error': f'Produto com ID {produto_id} não encontrado!'}), 404
+
+        preco_unitario = float(produto[0])
+        estoque_atual = int(produto[1])
+
+        if estoque_atual < quantidade:
+            return jsonify({'error': f'Estoque insuficiente para o produto ID {produto_id}'}), 400
+
+        valor_total = preco_unitario * quantidade
+
+        # Inserir venda
+        cursor.execute("""
+            INSERT INTO vendas (produto_id, quantidade, valor_unitario, valor_total)
+            VALUES (%s, %s, %s, %s)
+        """, (produto_id, quantidade, preco_unitario, valor_total))
+
+        # Atualizar estoque
+        novo_estoque = estoque_atual - quantidade
+        cursor.execute("UPDATE produtos SET quantidade=%s WHERE id=%s", (novo_estoque, produto_id))
+
+    db.commit()
+    return jsonify({'message': 'Compra confirmada com sucesso!'}), 200
+
+
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))  # Railway define PORT
-    app.run(host="0.0.0.0", port=port)
-    
+    app.run(host="0.0.0.0", port=5000, debug=True)
