@@ -8,7 +8,7 @@ export default function DesempenhoScreen() {
 
   const carregarDashboard = async () => {
     try {
-      const res = await fetch("http://192.168.200.64:5000/dashboard");
+      const res = await fetch("https://asc-production.up.railway.app/dashboard");
       const data = await res.json();
       setDados(data);
     } catch (err) {

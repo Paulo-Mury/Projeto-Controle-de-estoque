@@ -36,7 +36,7 @@ export const ProdutosProvider = ({ children }) => {
   const [produtos, setProdutos] = useState([]);
   const produtosNotificados = useRef(new Set()); // produtos já notificados
 
-  const API_URL = "http://192.168.200.64:5000";
+  const API_URL = "https//asc-production.up.railway.app";
 
   const carregarProdutos = async () => {
     try {

@@ -30,7 +30,7 @@ export default function CarrinhoScreen() {
           text: "Confirmar",
           onPress: async () => {
             try {
-              const response = await fetch("http://192.168.200.64:5000/vendas", {
+              const response = await fetch("https://asc-production.up.railway.app/vendas", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
