@@ -96,7 +96,7 @@ def cadastrar_produto():
     data = request.get_json()
     nome = data.get('nome')
     quantidade = data.get('quantidade')
-    preco = data.get('preco')
+    preco = float(data.get('preco'))
 
     if not nome or quantidade is None or preco is None:
         return jsonify({'error': 'Todos os campos são obrigatórios!'}), 400
@@ -135,7 +135,12 @@ def listar_produtos():
     cursor = get_cursor()
     cursor.execute("SELECT id, nome, quantidade, preco FROM produtos")
     resultado = cursor.fetchall()
+
+    for item in resultado:
+        item['preco'] = float(item['preco']) if item['preco'] is not None else 0.0
+
     return jsonify(resultado), 200
+
 
 
 @app.route('/dashboard', methods=['GET'])
