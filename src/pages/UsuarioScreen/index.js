@@ -6,7 +6,7 @@ import { useEffect } from "react";
 
 export default function UsuarioScreen() {
   const [modalVisible, setModalVisible] = useState(false);
-  const [nome, setNome] = useState("");
+  const [login, setLogin] = useState("");
   const [senha, setSenha] = useState("");
   const [usuarios, setUsuarios] = useState([]);
   const flatListRef = useRef(null);
@@ -19,7 +19,7 @@ export default function UsuarioScreen() {
       try {
         const res = await fetch(`${SERVER_URL}/usuarios`);
         const data = await res.json();
-        setUsuarios(data.map(u => ({ id: Date.now() + Math.random(), nome: u.nome, senha: u.senha })));
+        setUsuarios(data.map(u => ({ id: Date.now() + Math.random(), login: u.login, senha: u.senha })));
       } catch (err) {
         Alert.alert("Erro", "Não foi possível carregar os usuários.");
       }
@@ -29,7 +29,7 @@ export default function UsuarioScreen() {
 
   // Função para cadastrar usuário
   const handleSalvar = async () => {
-    if (!nome || !senha) {
+    if (!login || !senha) {
       Alert.alert("Erro", "Preencha todos os campos!");
       return;
     }
@@ -38,16 +38,16 @@ export default function UsuarioScreen() {
       const response = await fetch(`${SERVER_URL}/cadastrar`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ login: nome, senha }),
+        body: JSON.stringify({ login, senha }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
         Alert.alert("Sucesso", data.message);
-        setUsuarios([...usuarios, { id: Date.now(), nome, senha }]);
+        setUsuarios([...usuarios, { id: Date.now(), login, senha }]);
         setModalVisible(false);
-        setNome("");
+        setLogin("");
         setSenha("");
 
         setTimeout(() => flatListRef.current?.scrollToEnd({ animated: true }), 200);
@@ -74,7 +74,7 @@ export default function UsuarioScreen() {
             });
 
             if (res.ok) {
-              setUsuarios(usuarios.filter(u => u.nome !== login));
+              setUsuarios(usuarios.filter(u => u.login !== login));
             } else {
               Alert.alert("Erro", "Não foi possível remover o usuário.");
             }
@@ -98,10 +98,10 @@ export default function UsuarioScreen() {
         renderItem={({ item }) => (
           <View style={styles.item}>
             <View style={styles.info}>
-              <Text style={styles.nome}>{item.nome}</Text>
+              <Text style={styles.nome}>{item.login}</Text>
               <Text>Senha: {item.senha}</Text>
             </View>
-            <TouchableOpacity style={styles.deleteBtn} onPress={() => handleRemover(item.nome)}>
+            <TouchableOpacity style={styles.deleteBtn} onPress={() => handleRemover(item.login)}>
               <Text style={styles.deleteText}>X</Text>
             </TouchableOpacity>
           </View>
@@ -114,10 +114,10 @@ export default function UsuarioScreen() {
 
           <TextInput
             style={styles.input}
-            placeholder="Nome"
+            placeholder="Login"
             placeholderTextColor="#807e7e"
-            value={nome}
-            onChangeText={setNome}
+            value={login}
+            onChangeText={setLogin}
           />
           <TextInput
             style={styles.input}
