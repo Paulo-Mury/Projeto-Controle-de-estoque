@@ -60,7 +60,7 @@ export default function ProdutoScreen() {
                   <Text style={styles.qtdText}>+</Text>
                 </TouchableOpacity>
               </View>
-              <Text>R$ {item.preco.toFixed(2)}</Text>
+              <Text>R$ {Number(item.preco ?? 0).toFixed(2)}</Text>
             </View>
             <TouchableOpacity
               style={styles.deleteBtn}

@@ -42,7 +42,7 @@ export const ProdutosProvider = ({ children }) => {
     try {
       const res = await fetch(`${API_URL}/produtos`);
       const data = await res.json();
-      setProdutos(data.map(p => ({ ...p, imagem: escolherImagem(p.nome) })));
+      setProdutos(data.map(p => ({ ...p, preco:Number(p.preco), imagem: escolherImagem(p.nome) })));
     } catch (error) {
       console.log("Erro ao carregar produtos:", error);
       Alert.alert("Erro", "Não foi possível carregar os produtos.");
