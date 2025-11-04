@@ -52,7 +52,15 @@ export default function ProdutoScreen() {
                 >
                   <Text style={styles.qtdText}>-</Text>
                 </TouchableOpacity>
-                <Text style={styles.qtdLabel}>{item.quantidade}</Text>
+                <TextInput
+                  style={styles.qtdInput}
+                  keyboardType="numeric"
+                  value={item.quantidade.toString()}
+                  onChangeText={(valor) => {
+                    const numero = parseInt(valor.replace(/[^0-9]/g, "")) || 0;
+                    atualizarQuantidade(item.id, numero);
+                  }}
+                />
                 <TouchableOpacity
                   style={styles.qtdBtn}
                   onPress={() => atualizarQuantidade(item.id, item.quantidade + 1)}
