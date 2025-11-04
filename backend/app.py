@@ -98,26 +98,15 @@ def cadastrar_produto():
     quantidade = data.get('quantidade')
     preco = data.get('preco')
 
-    # Validação de campos obrigatórios
     if not nome or quantidade is None or preco is None:
         return jsonify({'error': 'Todos os campos são obrigatórios!'}), 400
-
-    try:
-        # Converte os tipos para garantir integridade no banco
-        quantidade = int(quantidade)
-        preco = float(preco)
-    except ValueError:
-        return jsonify({'error': 'Quantidade e preço devem ser numéricos!'}), 400
-
+    
     cursor = get_cursor()
-    cursor.execute(
-        "INSERT INTO produtos (nome, quantidade, preco) VALUES (%s, %s, %s)",
-        (nome, quantidade, preco)
-    )
+    cursor.execute("INSERT INTO produtos (nome, quantidade, preco) VALUES (%s, %s, %s)",
+                  (nome, quantidade, preco))
+
     db.commit()
-
-    return jsonify({'message': 'Produto cadastrado com sucesso!'}), 201
-
+    return jsonify({'message': 'Produto cadastrado com sucesso!'}), 200
 
 
 @app.route('/produtos/<int:id>', methods=['DELETE'])
@@ -146,18 +135,7 @@ def listar_produtos():
     cursor = get_cursor()
     cursor.execute("SELECT id, nome, quantidade, preco FROM produtos")
     resultado = cursor.fetchall()
-
-    produtos = []
-    for row in resultado:
-        produtos.append({
-            'id': row[0],
-            'nome': row[1],
-            'quantidade': row[2],
-            'preco': float(row[3]) if row[3] is not None else 0.0
-        })
-
-    return jsonify(produtos), 200
-
+    return jsonify(resultado), 200
 
 
 @app.route('/dashboard', methods=['GET'])
