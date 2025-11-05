@@ -152,20 +152,10 @@ def listar_produtos():
 
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
-    try:
-        db = get_db_connection()
-        df_vendas = pd.read_sql("SELECT * FROM vendas", db)
-        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", db)
-        resultado = gerar_dashboard(df_vendas, df_produtos)
-        db.close()
-        return jsonify(resultado), 200
-    except Exception as e:
-        import traceback
-        print("ERRO AO GERAR DASHBOARD:", e)
-        traceback.print_exc()
-        return jsonify({'error': 'Erro ao gerar dashboard', 'detalhe': str(e)}), 500
-
-
+    df_vendas = pd.read_sql("SELECT * FROM vendas", engine)
+    df_produtos = pd.read_sql("SELECT id, nome FROM produtos", engine)
+    resultado = gerar_dashboard(df_vendas, df_produtos)
+    return jsonify(resultado), 200
 
 
 @app.route('/vendas', methods=['POST'])
