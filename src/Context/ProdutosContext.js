@@ -34,8 +34,7 @@ const escolherImagem = (nomeProduto) => {
 
 export const ProdutosProvider = ({ children }) => {
   const [produtos, setProdutos] = useState([]);
-  const produtosNotificados = useRef(new Set()); // produtos já notificados
-
+  const produtosNotificados = useRef(new Set());
   const API_URL = "https://asc-production.up.railway.app";
 
   const carregarProdutos = async () => {

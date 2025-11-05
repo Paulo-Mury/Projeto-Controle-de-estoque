@@ -14,7 +14,7 @@ export default function LoginScreen(){
     }
 
     try {
-      const response = await fetch('https://asc-production.up.railway.app/login', {  // Substitua SEU_IP pelo IP da sua máquina
+      const response = await fetch('https://asc-production.up.railway.app/login',{
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ login, senha })
@@ -24,11 +24,11 @@ export default function LoginScreen(){
         try {
           data = await response.json();
         } catch (e) {
-          data = {}; // se o servidor não mandou JSON
+          data = {};
         }
 
         if (response.ok) {
-          navigation.navigate('home'); // só navega, sem alert
+          navigation.navigate('home');
         } else {
           Alert.alert('Erro', data.error || 'Falha no login.');
         }
@@ -43,19 +43,19 @@ return(
     <View style={styles.linha}/>
 
           
-    <TextInput placeholder="Digite login..." //Gereciamento de estado para os campos de login
+    <TextInput placeholder="Digite login..."
     style={styles.textInput}
     value={login} 
     onChangeText={setLogin}/>
 
         
-    <TextInput placeholder="Digite Senha..." //Gereciamento de estado para os campos de senha
+    <TextInput placeholder="Digite Senha..."
     style={styles.SenhaInput}
     value={senha} onChangeText={setSenha}
     secureTextEntry/>
 
     <TouchableOpacity style={styles.button}
-      onPress={(ValidacaoLogin)} // Chame a função de validação ao pressionar o botão
+      onPress={(ValidacaoLogin)}
     >
       <Text style={styles.acesso}>Acessar</Text>
     </TouchableOpacity>

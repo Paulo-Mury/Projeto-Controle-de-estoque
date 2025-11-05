@@ -14,7 +14,7 @@ export default function HomeScreen({ navigation }) {
         <Text style={styles.empty}>Nenhum produto cadastrado.</Text>
       ) : (
         <FlatList
-          contentContainerStyle={{ paddingBottom: 80 }} // espaço para o rodapé
+          contentContainerStyle={{ paddingBottom: 80 }}
           data={produtos}
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (

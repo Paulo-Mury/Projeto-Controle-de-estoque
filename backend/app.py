@@ -11,7 +11,7 @@ app = Flask(__name__)
 CORS(app)
 load_dotenv()
 
-# ---------------- Conexão com MySQL ----------------
+# ----- Conexão com MySQL -----
 def get_db_connection():
     return pymysql.connect(
         host=os.getenv("DB_HOST"),
@@ -25,7 +25,6 @@ def get_db_connection():
 db = get_db_connection()
 
 def get_cursor():
-    """Garante que a conexão esteja ativa e retorna um cursor válido."""
     global db
     try:
         db.ping(reconnect=True)
@@ -33,7 +32,7 @@ def get_cursor():
         db = get_db_connection()
     return db.cursor()
 
-# ---------------- Rotas ----------------
+# ----- Rotas -----
 
 @app.route('/login', methods=['POST'])
 def login():

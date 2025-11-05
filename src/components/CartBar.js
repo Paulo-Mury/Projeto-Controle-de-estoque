@@ -5,8 +5,7 @@ import { useCart } from "../Context/CartContext";
 export default function CartBar({ onPress }) {
   const { getTotalItems, getTotalPrice } = useCart();
   
-  if (getTotalItems() === 0) return null; // Não mostra se o carrinho estiver vazio
-
+  if (getTotalItems() === 0) return null;
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <Text style={styles.text}>

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { View, Text, ActivityIndicator } from "react-native";
-import { useIsFocused } from "@react-navigation/native"; // 👈 importa isso
+import { useIsFocused } from "@react-navigation/native";
 
 export default function DesempenhoScreen() {
   const [dados, setDados] = useState(null);
-  const isFocused = useIsFocused(); // 👈 detecta quando a tela é aberta
+  const isFocused = useIsFocused();
 
   const carregarDashboard = async () => {
     try {
@@ -18,7 +18,7 @@ export default function DesempenhoScreen() {
 
   useEffect(() => {
     if (isFocused) {
-      carregarDashboard(); // 👈 recarrega sempre que a tela volta
+      carregarDashboard();
     }
   }, [isFocused]);
 

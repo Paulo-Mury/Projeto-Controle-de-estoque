@@ -11,7 +11,7 @@ export default function UsuarioScreen() {
   const [usuarios, setUsuarios] = useState([]);
   const flatListRef = useRef(null);
 
-  const SERVER_URL = "https://asc-production.up.railway.app"; // IP do seu servidor Flask
+  const SERVER_URL = "https://asc-production.up.railway.app";
 
   // Carrega usuários do servidor ao iniciar a tela
   useEffect(() => {

@@ -13,7 +13,7 @@ import { useProdutos } from "../../Context/ProdutosContext";
 
 export default function CarrinhoScreen() {
   const { cart, addToCart, removeFromCart, getTotalPrice, clearCart } = useCart();
-  const { carregarProdutos } = useProdutos(); // <-- aqui
+  const { carregarProdutos } = useProdutos();
 
   const confirmarCompra = async () => {
     if (cart.length === 0) {
@@ -45,8 +45,8 @@ export default function CarrinhoScreen() {
 
               if (response.ok) {
                 Alert.alert("✅ Sucesso", "Compra confirmada com sucesso!");
-                clearCart(); // limpa o carrinho
-                await carregarProdutos(); // <-- atualiza o estoque
+                clearCart();
+                await carregarProdutos();
               } else {
                 Alert.alert("❌ Erro", data.error || "Falha ao confirmar compra.");
               }
