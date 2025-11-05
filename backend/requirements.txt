@@ -8,4 +8,3 @@ gunicorn
 bcrypt
 pandas
 numpy
-SQLAlchemy

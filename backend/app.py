@@ -5,7 +5,6 @@ import bcrypt
 from dotenv import load_dotenv
 import os
 import pandas as pd
-from sqlalchemy import create_engine
 from Dashboard_Prod import gerar_dashboard
 
 app = Flask(__name__)
@@ -32,13 +31,6 @@ def get_cursor():
     except:
         db = get_db_connection()
     return db.cursor()
-
-
-# ----- Conexão SQLAlchemy (compatível com pandas) -----
-engine = create_engine(
-    f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}/{os.getenv('DB_NAME')}"
-)
-
 
 # ----- Rotas -----
 
