@@ -5,6 +5,7 @@ import bcrypt
 from dotenv import load_dotenv
 import os
 import pandas as pd
+from sqlalchemy import create_engine
 from Dashboard_Prod import gerar_dashboard
 
 app = Flask(__name__)
@@ -31,6 +32,13 @@ def get_cursor():
     except:
         db = get_db_connection()
     return db.cursor()
+
+
+# ----- Conexão SQLAlchemy (compatível com pandas) -----
+engine = create_engine(
+    f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}/{os.getenv('DB_NAME')}"
+)
+
 
 # ----- Rotas -----
 
@@ -144,10 +152,20 @@ def listar_produtos():
 
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
-    df_vendas = pd.read_sql("SELECT * FROM vendas", db)
-    df_produtos = pd.read_sql("SELECT id, nome FROM produtos", db)
-    resultado = gerar_dashboard(df_vendas, df_produtos)
-    return jsonify(resultado), 200
+    try:
+        db = get_db_connection()
+        df_vendas = pd.read_sql("SELECT * FROM vendas", db)
+        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", db)
+        resultado = gerar_dashboard(df_vendas, df_produtos)
+        db.close()
+        return jsonify(resultado), 200
+    except Exception as e:
+        import traceback
+        print("ERRO AO GERAR DASHBOARD:", e)
+        traceback.print_exc()
+        return jsonify({'error': 'Erro ao gerar dashboard', 'detalhe': str(e)}), 500
+
+
 
 
 @app.route('/vendas', methods=['POST'])
@@ -177,7 +195,7 @@ def registrar_venda():
         valor_total = preco_unitario * quantidade
 
         cursor.execute("""
-            INSERT INTO vendas (produto_id, quantidade, valor_unitario, valor_total)
+            INSERT INTO vendas (produto_id, quantidade, valor_unitario, valor_total, data_venda)
             VALUES (%s, %s, %s, %s)
         """, (produto_id, quantidade, preco_unitario, valor_total))
 
