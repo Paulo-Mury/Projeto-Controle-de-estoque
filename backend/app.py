@@ -144,10 +144,25 @@ def listar_produtos():
 
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
-    df_vendas = pd.read_sql("SELECT * FROM vendas", db)
-    df_produtos = pd.read_sql("SELECT id, nome FROM produtos", db)
-    resultado = gerar_dashboard(df_vendas, df_produtos)
-    return jsonify(resultado), 200
+    try:
+        df_vendas = pd.read_sql("SELECT * FROM vendas", db)
+        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", db)
+
+        # Proteção contra linhas com cabeçalhos acidentais
+        if 'data_venda' in df_vendas.columns:
+            df_vendas = df_vendas[df_vendas['data_venda'] != 'data_venda']
+
+        # Converter data de forma segura
+        if 'data_venda' in df_vendas.columns:
+            df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
+
+        resultado = gerar_dashboard(df_vendas, df_produtos)
+        return jsonify(resultado), 200
+
+    except Exception as e:
+        print("Erro no dashboard:", e)
+        return jsonify({'erro': str(e)}), 500
+
 
 
 @app.route('/vendas', methods=['POST'])
@@ -177,8 +192,8 @@ def registrar_venda():
         valor_total = preco_unitario * quantidade
 
         cursor.execute("""
-            INSERT INTO vendas (produto_id, quantidade, valor_unitario, valor_total)
-            VALUES (%s, %s, %s, %s)
+            INSERT INTO vendas (produto_id, quantidade, valor_unitario, valor_total, data_venda)
+            VALUES (%s, %s, %s, %s,NOW())
         """, (produto_id, quantidade, preco_unitario, valor_total))
 
         novo_estoque = estoque_atual - quantidade
