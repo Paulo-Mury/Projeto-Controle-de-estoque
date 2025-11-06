@@ -22,15 +22,9 @@ def get_db_connection():
         cursorclass=pymysql.cursors.DictCursor
     )
 
-db = get_db_connection()
-
 def get_cursor():
-    global db
-    try:
-        db.ping(reconnect=True)
-    except:
-        db = get_db_connection()
-    return db.cursor()
+    conn = get_db_connection()
+    return conn, conn.cursor()
 
 # ----- Rotas -----
 
@@ -40,15 +34,16 @@ def login():
     login = data.get('login')
     senha = data.get('senha')
 
-    cursor = get_cursor()
+    conn, cursor = get_cursor()
     cursor.execute("SELECT senha FROM usuarios WHERE login=%s", (login,))
     result = cursor.fetchone()
+    cursor.close()
+    conn.close()
 
     if not result:
         return jsonify({'error': 'Login ou senha incorreto'}), 401
 
     hashed_senha = result['senha']
-
     if bcrypt.checkpw(senha.encode('utf-8'), hashed_senha.encode('utf-8')):
         return '', 200
     else:
@@ -57,9 +52,11 @@ def login():
 
 @app.route('/usuarios', methods=['GET'])
 def listar_usuarios():
-    cursor = get_cursor()
+    conn, cursor = get_cursor()
     cursor.execute("SELECT login, senha FROM usuarios")
     resultado = cursor.fetchall()
+    cursor.close()
+    conn.close()
     return jsonify(resultado), 200
 
 
@@ -69,24 +66,29 @@ def cadastrar():
     login = data.get('login')
     senha = data.get('senha')
 
-    cursor = get_cursor()
+    conn, cursor = get_cursor()
     cursor.execute("SELECT * FROM usuarios WHERE login=%s", (login,))
     if cursor.fetchone():
+        cursor.close()
+        conn.close()
         return jsonify({'error': 'Login já existente!'}), 400
 
     hashed_senha = bcrypt.hashpw(senha.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-
     cursor.execute("INSERT INTO usuarios (login, senha) VALUES (%s, %s)", (login, hashed_senha))
-    db.commit()
+    conn.commit()
+    cursor.close()
+    conn.close()
 
     return jsonify({'message': 'Usuário cadastrado com sucesso!'}), 200
 
 
 @app.route('/usuarios/<login>', methods=['DELETE'])
 def remover_usuario(login):
-    cursor = get_cursor()
+    conn, cursor = get_cursor()
     cursor.execute("DELETE FROM usuarios WHERE login=%s", (login,))
-    db.commit()
+    conn.commit()
+    cursor.close()
+    conn.close()
     return '', 204
 
 
@@ -99,20 +101,23 @@ def cadastrar_produto():
 
     if not nome or quantidade is None or preco is None:
         return jsonify({'error': 'Todos os campos são obrigatórios!'}), 400
-    
-    cursor = get_cursor()
-    cursor.execute("INSERT INTO produtos (nome, quantidade, preco) VALUES (%s, %s, %s)",
-                  (nome, quantidade, preco))
 
-    db.commit()
+    conn, cursor = get_cursor()
+    cursor.execute("INSERT INTO produtos (nome, quantidade, preco) VALUES (%s, %s, %s)",
+                   (nome, quantidade, preco))
+    conn.commit()
+    cursor.close()
+    conn.close()
     return jsonify({'message': 'Produto cadastrado com sucesso!'}), 200
 
 
 @app.route('/produtos/<int:id>', methods=['DELETE'])
 def remover_produto(id):
-    cursor = get_cursor()
+    conn, cursor = get_cursor()
     cursor.execute("DELETE FROM produtos WHERE id=%s", (id,))
-    db.commit()
+    conn.commit()
+    cursor.close()
+    conn.close()
     return jsonify({"message": "Produto removido com sucesso!"}), 200
 
 
@@ -122,47 +127,27 @@ def atualizar_produto(id):
     quantidade = data.get('quantidade')
     if quantidade is None:
         return jsonify({'error': 'Quantidade obrigatória'}), 400
-    
-    cursor = get_cursor()
+
+    conn, cursor = get_cursor()
     cursor.execute("UPDATE produtos SET quantidade=%s WHERE id=%s", (quantidade, id))
-    db.commit()
+    conn.commit()
+    cursor.close()
+    conn.close()
     return jsonify({'message': 'Quantidade atualizada!'})
 
 
 @app.route('/produtos', methods=['GET'])
 def listar_produtos():
-    cursor = get_cursor()
+    conn, cursor = get_cursor()
     cursor.execute("SELECT id, nome, quantidade, preco FROM produtos")
     resultado = cursor.fetchall()
+    cursor.close()
+    conn.close()
 
     for item in resultado:
         item['preco'] = float(item['preco']) if item['preco'] is not None else 0.0
 
     return jsonify(resultado), 200
-
-
-
-@app.route('/dashboard', methods=['GET'])
-def dashboard():
-    try:
-        df_vendas = pd.read_sql("SELECT * FROM vendas", db)
-        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", db)
-
-        # Proteção contra linhas com cabeçalhos acidentais
-        if 'data_venda' in df_vendas.columns:
-            df_vendas = df_vendas[df_vendas['data_venda'] != 'data_venda']
-
-        # Converter data de forma segura
-        if 'data_venda' in df_vendas.columns:
-            df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
-
-        resultado = gerar_dashboard(df_vendas, df_produtos)
-        return jsonify(resultado), 200
-
-    except Exception as e:
-        print("Erro no dashboard:", e)
-        return jsonify({'erro': str(e)}), 500
-
 
 
 @app.route('/vendas', methods=['POST'])
@@ -173,34 +158,59 @@ def registrar_venda():
     if not itens or not isinstance(itens, list):
         return jsonify({'error': 'Carrinho vazio ou formato inválido!'}), 400
 
-    cursor = get_cursor()
-    for item in itens:
-        produto_id = item.get('id')
-        quantidade = item.get('quantidade')
+    conn, cursor = get_cursor()
+    try:
+        for item in itens:
+            produto_id = item.get('id')
+            quantidade = item.get('quantidade')
 
-        cursor.execute("SELECT preco, quantidade FROM produtos WHERE id=%s", (produto_id,))
-        produto = cursor.fetchone()
-        if not produto:
-            return jsonify({'error': f'Produto com ID {produto_id} não encontrado!'}), 404
+            cursor.execute("SELECT preco, quantidade FROM produtos WHERE id=%s", (produto_id,))
+            produto = cursor.fetchone()
+            if not produto:
+                return jsonify({'error': f'Produto com ID {produto_id} não encontrado!'}), 404
 
-        preco_unitario = float(produto['preco'])
-        estoque_atual = int(produto['quantidade'])
+            preco_unitario = float(produto['preco'])
+            estoque_atual = int(produto['quantidade'])
 
-        if estoque_atual < quantidade:
-            return jsonify({'error': f'Estoque insuficiente para o produto ID {produto_id}'}), 400
+            if estoque_atual < quantidade:
+                return jsonify({'error': f'Estoque insuficiente para o produto ID {produto_id}'}), 400
 
-        valor_total = preco_unitario * quantidade
+            valor_total = preco_unitario * quantidade
 
-        cursor.execute("""
-            INSERT INTO vendas (produto_id, quantidade, valor_unitario, valor_total, data_venda)
-            VALUES (%s, %s, %s, %s,NOW())
-        """, (produto_id, quantidade, preco_unitario, valor_total))
+            cursor.execute("""
+                INSERT INTO vendas (produto_id, quantidade, valor_unitario, valor_total, data_venda)
+                VALUES (%s, %s, %s, %s, NOW())
+            """, (produto_id, quantidade, preco_unitario, valor_total))
 
-        novo_estoque = estoque_atual - quantidade
-        cursor.execute("UPDATE produtos SET quantidade=%s WHERE id=%s", (novo_estoque, produto_id))
+            novo_estoque = estoque_atual - quantidade
+            cursor.execute("UPDATE produtos SET quantidade=%s WHERE id=%s", (novo_estoque, produto_id))
 
-    db.commit()
-    return jsonify({'message': 'Compra confirmada com sucesso!'}), 200
+        conn.commit()
+        return jsonify({'message': 'Compra confirmada com sucesso!'}), 200
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
+@app.route('/dashboard', methods=['GET'])
+def dashboard():
+    try:
+        conn = get_db_connection()
+        df_vendas = pd.read_sql("SELECT * FROM vendas", conn)
+        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", conn)
+        conn.close()
+
+        if 'data_venda' in df_vendas.columns:
+            df_vendas = df_vendas[df_vendas['data_venda'] != 'data_venda']
+            df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
+
+        resultado = gerar_dashboard(df_vendas, df_produtos)
+        return jsonify(resultado), 200
+
+    except Exception as e:
+        print("Erro no dashboard:", e)
+        return jsonify({'erro': str(e)}), 500
 
 
 if __name__ == "__main__":
