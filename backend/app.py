@@ -196,14 +196,17 @@ def registrar_venda():
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
     try:
-        conn = get_db_connection()
-        df_vendas = pd.read_sql("SELECT * FROM vendas", conn)
-        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", conn)
-        conn.close()
+        from sqlalchemy import create_engine
+        engine = create_engine(
+            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+        )
+
+        df_vendas = pd.read_sql("SELECT * FROM vendas", engine)
+        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", engine)
 
         if 'data_venda' in df_vendas.columns:
-            df_vendas = df_vendas[df_vendas['data_venda'] != 'data_venda']
             df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
+            df_vendas = df_vendas.dropna(subset=['data_venda'])
 
         resultado = gerar_dashboard(df_vendas, df_produtos)
         return jsonify(resultado), 200
@@ -211,6 +214,7 @@ def dashboard():
     except Exception as e:
         print("Erro no dashboard:", e)
         return jsonify({'erro': str(e)}), 500
+
 
 
 if __name__ == "__main__":
