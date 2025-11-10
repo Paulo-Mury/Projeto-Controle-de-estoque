@@ -215,7 +215,68 @@ def dashboard():
         print("Erro no dashboard:", e)
         return jsonify({'erro': str(e)}), 500
 
+@app.route("/api/faturamento", methods=["GET"])
+def faturamento():
+    try:
+        from sqlalchemy import create_engine
+        engine = create_engine(
+            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+        )
 
+        df_vendas = pd.read_sql("SELECT valor_total, data_venda FROM vendas", engine)
+
+        if df_vendas.empty:
+            return jsonify({"mensal": [], "anual": 0}), 200
+
+        df_vendas["data_venda"] = pd.to_datetime(df_vendas["data_venda"], errors="coerce")
+        df_vendas = df_vendas.dropna(subset=["data_venda"])
+        df_vendas["mes"] = df_vendas["data_venda"].dt.strftime("%m/%Y")
+
+        # Faturamento mensal
+        faturamento_mensal = (
+            df_vendas.groupby("mes")["valor_total"].sum().reset_index()
+        )
+
+        # Faturamento anual
+        faturamento_anual = df_vendas["valor_total"].sum()
+
+        return jsonify({
+            "anual": faturamento_anual,
+            "mensal": faturamento_mensal.to_dict(orient="records")
+        }), 200
+
+    except Exception as e:
+        print("Erro em /api/faturamento:", e)
+        return jsonify({"erro": str(e)}), 500
+
+
+@app.route("/api/produtos", methods=["GET"])
+def produtos_vendidos():
+    try:
+        from sqlalchemy import create_engine
+        engine = create_engine(
+            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+        )
+
+        query = """
+            SELECT p.nome AS produto, SUM(v.quantidade) AS quantidade_total, SUM(v.valor_total) AS valor_total
+            FROM vendas v
+            JOIN produtos p ON v.produto_id = p.id
+            GROUP BY p.nome
+            ORDER BY valor_total DESC;
+        """
+        df = pd.read_sql(query, engine)
+
+        return jsonify(df.to_dict(orient="records")), 200
+
+    except Exception as e:
+        print("Erro em /api/produtos:", e)
+        return jsonify({"erro": str(e)}), 500
+
+@app.after_request
+def add_header(response):
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
