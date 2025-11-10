@@ -10,14 +10,12 @@ export default function DesempenhoScreen() {
     try {
       const res = await fetch("https://asc-production.up.railway.app/dashboard");
 
-      // 🔹 verifica se o servidor respondeu corretamente
       if (!res.ok) {
         const text = await res.text();
         console.error("Erro do servidor:", text);
         return;
       } 
 
-      // 🔹 tenta converter para JSON apenas se a resposta for válida
       const data = await res.json();
       setDados(data);
     } catch (err) {
