@@ -86,7 +86,6 @@ export default function UsuarioScreen() {
     ]);
   };
 
-
   return (
     <View style={styles.container}>
       <Button title="Cadastrar Usuário" onPress={() => setModalVisible(true)} />
