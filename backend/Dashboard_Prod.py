@@ -15,17 +15,16 @@ def gerar_dashboard(df_vendas, df_produtos):
             "produto_mais_vendido": {"nome": None, "quantidade": 0, "valor_total": 0}
         }
 
-    # --- Preparo de dados ---
     df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
     df_vendas = df_vendas.dropna(subset=['data_venda'])
     df_vendas['data_venda'] = df_vendas['data_venda'].dt.tz_localize('UTC').dt.tz_convert(tz)
 
-    # --- Faturamento Anual / Mensal ---
+    #Faturamento Anual / Mensal
     faturamento_anual = df_vendas['valor_total'].sum()
     vendas_mes_atual = df_vendas[df_vendas['data_venda'].dt.month == agora.month]
     faturamento_mensal = vendas_mes_atual['valor_total'].sum()
 
-    # --- Faturamento por Mês (para gráfico de barras) ---
+    #Faturamento por Mês
     df_vendas['mes'] = df_vendas['data_venda'].dt.strftime('%m/%Y')
     faturamento_por_mes = (
         df_vendas.groupby('mes')['valor_total']
@@ -35,7 +34,7 @@ def gerar_dashboard(df_vendas, df_produtos):
         .to_dict(orient='records')
     )
 
-    # --- Produtos Mais / Menos Vendidos (para gráfico de linhas) ---
+    #Produtos mais / menos vendidos
     prod_agrupado = (
         df_vendas.groupby('produto_id')
         .agg({'quantidade': 'sum', 'valor_total': 'sum'})
@@ -46,7 +45,7 @@ def gerar_dashboard(df_vendas, df_produtos):
 
     produtos_vendidos = df_merged.to_dict(orient='records')
 
-    # --- Produto mais vendido ---
+    #Produto mais vendido
     if not df_merged.empty:
         top = df_merged.iloc[0]
         produto_mais_vendido = {
