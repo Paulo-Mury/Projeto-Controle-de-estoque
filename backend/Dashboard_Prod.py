@@ -52,12 +52,13 @@ def gerar_dashboard(df_vendas, df_produtos):
     # ========================
     # 📌 PRODUTOS MAIS VENDIDOS
     # ========================
-    prod_agrupado = (
-        df_vendas.groupby('produto_id')
-        .agg({'quantidade': 'sum', 'valor_total': 'sum'})
-        .reset_index()
-    )
+    df_vendas['produto_id'] = df_vendas['produto_id'].astype(int)
+    df_produtos['id'] = df_produtos['id'].astype(int)
+
     df_merged = pd.merge(prod_agrupado, df_produtos, left_on='produto_id', right_on='id', how='left')
+
+    # Se algum nome estiver faltando, preenche com "Produto Desconhecido"
+    df_merged['nome'] = df_merged['nome'].fillna("Produto Desconhecido")
     produtos = (
         df_merged[['nome', 'quantidade', 'valor_total']]
         .sort_values('valor_total', ascending=False)
