@@ -47,12 +47,17 @@ def faturamento():
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
 
-@app.route('/api/crescimento-anos', methods=['GET'])
+@app.route("/api/crescimento-anos", methods=["GET"])
 def crescimento_anos():
     try:
-        resultado = gerar_crescimento_anos()
-        return jsonify(resultado), 200
+        # Pega os dados do banco ou da planilha
+        # Exemplo:
+        resultado = gerar_dashboard()
+        # Retorna apenas o crescimento anual (2022, 2023, 2024)
+        return jsonify(resultado.get("crescimento_anual", [])), 200
+
     except Exception as e:
+        print("Erro em /api/crescimento-anos:", e)
         return jsonify({"erro": str(e)}), 500
 
 # ----- Outras rotas: login, produtos, vendas, etc -----
