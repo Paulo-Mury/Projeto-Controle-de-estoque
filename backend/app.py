@@ -42,29 +42,11 @@ def faturamento():
         if 'data_venda' in df_vendas.columns:
             df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
             df_vendas = df_vendas.dropna(subset=['data_venda'])
-            # Agrupa por mês/ano
-            df_vendas['mes_ano'] = df_vendas['data_venda'].dt.strftime('%b/%Y').str.upper()  # JAN/2023
-            mensal = df_vendas.groupby('mes_ano')['valor_total'].sum().reset_index()
-        else:
-            mensal = pd.DataFrame(columns=['mes_ano', 'valor_total'])
 
-        # Faturamento anual
-        faturamento_anual = df_vendas['valor_total'].sum() if not df_vendas.empty else 0
-
-        # Produtos
-        produtos = df_produtos.to_dict(orient='records')
-
-        resultado = {
-            "anual": float(faturamento_anual),
-            "mensal": mensal.to_dict(orient='records'),
-            "produtos": produtos
-        }
-
+        resultado = gerar_dashboard(df_vendas, df_produtos)
         return jsonify(resultado), 200
-
     except Exception as e:
         return jsonify({"erro": str(e)}), 500
-
 
 @app.route("/api/crescimento-anos", methods=["GET"])
 def crescimento_anos():

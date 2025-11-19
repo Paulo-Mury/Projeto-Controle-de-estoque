@@ -61,7 +61,7 @@ export default function DesempenhoScreen() {
       <Text>💵 Faturamento Anual: R$ {dashboard.anual.toFixed(2)}</Text>
 
       {/* Faturamento Mensal */}
-      <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>📅 Faturamento 2025</Text>
+      <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>📅 Faturamento Mensal</Text>
       <BarChart
         data={{ labels: meses, datasets: [{ data: valores }] }}
         width={screenWidth}
@@ -104,7 +104,7 @@ export default function DesempenhoScreen() {
       {dadosCrescimento.map(({ ano, meses, valores }) => (
         <React.Fragment key={ano}>
           <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>
-            📈 Faturamento {ano}
+            📈 Crescimento {ano}
           </Text>
           <LineChart
             data={{ labels: meses, datasets: [{ data: valores }] }}
@@ -118,13 +118,10 @@ export default function DesempenhoScreen() {
               decimalPlaces: 2,
               color: (opacity = 1) => `rgba(0,0,0,${opacity})`,
               labelColor: (opacity = 1) => `rgba(0,0,0,${opacity})`,
-              propsForDots: { r: "4", strokeWidth: "3", stroke: "#000" },
+              propsForDots: { r: "6", strokeWidth: "2", stroke: "#000" },
             }}
             bezier
-            style={{ marginVertical: 8, borderRadius: 5, elevation: 3 }}
-             formatYLabel={(yValue) =>
-             `R$ ${Number(yValue).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
-             }
+            style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
           />
         </React.Fragment>
       ))}
