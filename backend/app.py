@@ -247,25 +247,43 @@ def faturamento():
 
 # ----- Nova rota: Crescimento Anos -----
 @app.route("/api/crescimento-anos", methods=["GET"])
-def api_crescimento_anos():
+def crescimento_anos():
     try:
-        caminho = os.path.join(os.getcwd(), "faturamento.xlsx")
+        # Caminho relativo da planilha dentro do backend
+        caminho = os.path.join(os.path.dirname(__file__), "faturamento.xlsx")
+
+        if not os.path.exists(caminho):
+            return jsonify({"erro": f"Arquivo não encontrado: {caminho}"}), 404
+
+        # Lê a planilha
         df = pd.read_excel(caminho)
-        df["mes_venda"] = pd.to_datetime(df["mes_venda"], errors="coerce")
-        df = df.dropna(subset=["mes_venda"])
-        df["ano"] = df["mes_venda"].dt.year
+
+        # Converte coluna de mês para datetime
+        df["mes"] = pd.to_datetime(df["mes"], errors="coerce")
+        df = df.dropna(subset=["mes"])
+
+        # Cria coluna ano
+        df["ano"] = df["mes"].dt.year
+
+        # Filtra somente 2022, 2023 e 2024
         df = df[df["ano"].isin([2022, 2023, 2024])]
 
-        crescimento = df.groupby("ano")["valor_total"].sum().reset_index().sort_values("ano")
+        # Prepara dicionário de crescimento por ano
+        crescimento = {}
+        for ano in [2022, 2023, 2024]:
+            df_ano = df[df["ano"] == ano]
+            df_ano_grouped = df_ano.groupby(df_ano["mes"].dt.strftime("%m/%Y"))["valor_total"].sum().reset_index()
+            crescimento[str(ano)] = {
+                "meses": df_ano_grouped["mes"].tolist(),
+                "valores": df_ano_grouped["valor_total"].tolist()
+            }
 
-        return jsonify({
-            "anos": crescimento["ano"].astype(str).tolist(),
-            "valores": crescimento["valor_total"].tolist()
-        }), 200
+        return jsonify(crescimento), 200
+
     except Exception as e:
         print("Erro em /api/crescimento-anos:", e)
         return jsonify({"erro": str(e)}), 500
-
+    
 
 @app.after_request
 def add_header(response):

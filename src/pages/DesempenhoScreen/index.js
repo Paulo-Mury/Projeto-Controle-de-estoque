@@ -34,11 +34,12 @@ export default function DesempenhoScreen() {
 
   // Dados do gráfico de faturamento mensal
   const meses = dashboard?.mensal?.map(item => item.mes) || [];
-  const valores = dashboard?.mensal?.map(item => item.valor_total) || [];
+  const valores = dashboard?.mensal?.map(item => item.valor_total || 0) || [];
 
   // Dados do gráfico de produtos vendidos
   const nomesProdutos = dashboard?.produtos?.map(p => p.nome) || [];
-  const quantidades = dashboard?.produtos?.map(p => p.quantidade) || [];
+  const quantidades = dashboard?.produtos?.map(p => p.quantidade || 0) || [];
+
 
   // Dados dos gráficos de crescimento por ano
   const anos = ["2022", "2023", "2024"];
