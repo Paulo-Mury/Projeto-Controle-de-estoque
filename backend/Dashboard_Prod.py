@@ -31,7 +31,7 @@ def gerar_dashboard(df_vendas, df_produtos):
     # ========================
     # 📌 FATURAMENTO POR MÊS
     # ========================
-    df_vendas['mes'] = df_vendas['data_venda'].dt.strftime('%m/%Y')
+    df_vendas['mes'] = df_vendas['data_venda'].dt.strftime('%b').str.upper()  # JAN, FEB, MAR...
     faturamento_por_mes = (
         df_vendas.groupby('mes')['valor_total']
         .sum()

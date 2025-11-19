@@ -32,13 +32,8 @@ export default function DesempenhoScreen() {
   }
 
   // --- Faturamento mensal com meses abreviados ---
-  const meses = dashboard?.mensal?.map(item => {
-    const date = new Date(item.mes + "-01"); // cria Date a partir de "YYYY-MM"
-    if (isNaN(date)) return item.mes;
-    return date.toLocaleString('pt-BR', { month: 'short' }).toUpperCase(); // JAN, FEV...
-  }) || [];
-  const valores = dashboard?.mensal?.map(item => parseFloat(item.valor_total.toFixed(2))) || [];
-
+ const meses = dashboard?.mensal?.map(item => item.mes_ano) || [];
+ const valores = dashboard?.mensal?.map(item => item.valor_total) || [];
   // --- Produtos mais vendidos ---
   const nomesProdutos = dashboard?.produtos?.map(p => p.nome) || [];
   const quantidades = dashboard?.produtos?.map(p => p.quantidade) || [];
