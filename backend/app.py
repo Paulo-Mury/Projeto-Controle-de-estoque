@@ -50,30 +50,36 @@ def faturamento():
 
 @app.route("/api/crescimento-anos", methods=["GET"])
 def crescimento_anos():
-    anos = [2022, 2023, 2024]
-    crescimento_planilhas = {}
+    try:
+        # --- Lê os dados de faturamento diretamente das planilhas por ano ---
+        anos = [2022, 2023, 2024]
+        crescimento_array = []
 
-    for ano in anos:
-        path = f"faturamento_{ano}.xlsx"
-        try:
-            df_fat = pd.read_excel(path)
-            # Converte a coluna mes_venda para datetime
-            df_fat['mes_venda'] = pd.to_datetime(df_fat['mes_venda'], format="%Y-%m", errors="coerce")
-            df_fat = df_fat.dropna(subset=['mes_venda'])
-            df_fat['ano'] = df_fat['mes_venda'].dt.year
+        for ano in anos:
+            arquivo = f"faturamento_{ano}.xlsx"
+            if os.path.exists(arquivo):
+                df = pd.read_excel(arquivo)
+                # Ajusta o formato de data
+                df["mes_venda"] = pd.to_datetime(df["mes_venda"], format="%Y-%m", errors="coerce")
+                df = df.dropna(subset=["mes_venda"])
+                crescimento_array.append({
+                    "ano": ano,
+                    "meses": df["mes_venda"].dt.strftime("%m/%Y").tolist(),
+                    "valores": df["valor_total"].tolist()
+                })
+            else:
+                # Caso o arquivo não exista, retorna array vazio
+                crescimento_array.append({
+                    "ano": ano,
+                    "meses": [],
+                    "valores": []
+                })
 
-            crescimento_planilhas[ano] = {
-                "meses": df_fat['mes_venda'].dt.strftime("%m/%Y").tolist(),
-                "valores": df_fat['valor_total'].tolist()
-            }
-        except FileNotFoundError:
-            # Caso o arquivo não exista
-            crescimento_planilhas[ano] = {"meses": [], "valores": []}
-        except Exception as e:
-            print(f"Erro ao ler faturamento_{ano}.xlsx:", e)
-            crescimento_planilhas[ano] = {"meses": [], "valores": []}
+        return jsonify(crescimento_array), 200
 
-    return jsonify(crescimento_planilhas), 200
+    except Exception as e:
+        print("Erro em /api/crescimento-anos:", e)
+        return jsonify({"erro": str(e)}), 500
 
 
 @app.route('/dashboard', methods=['GET'])
