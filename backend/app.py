@@ -5,13 +5,13 @@ import bcrypt
 from dotenv import load_dotenv
 import os
 import pandas as pd
-from Dashboard_Prod import gerar_dashboard
+from Dashboard_Prod import gerar_dashboard, gerar_crescimento_anos
 
 app = Flask(__name__)
 CORS(app)
 load_dotenv()
 
-# ----- Conexão com MySQL -----
+# ----- Conexão MySQL -----
 def get_db_connection():
     return pymysql.connect(
         host=os.getenv("DB_HOST"),
@@ -26,7 +26,36 @@ def get_cursor():
     conn = get_db_connection()
     return conn, conn.cursor()
 
+# ----- Rotas principais -----
+@app.route('/api/faturamento', methods=['GET'])
+def faturamento():
+    try:
+        from sqlalchemy import create_engine
+        engine = create_engine(
+            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+        )
 
+        df_vendas = pd.read_sql("SELECT * FROM vendas", engine)
+        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", engine)
+
+        if 'data_venda' in df_vendas.columns:
+            df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
+            df_vendas = df_vendas.dropna(subset=['data_venda'])
+
+        resultado = gerar_dashboard(df_vendas, df_produtos)
+        return jsonify(resultado), 200
+    except Exception as e:
+        return jsonify({"erro": str(e)}), 500
+
+@app.route('/api/crescimento-anos', methods=['GET'])
+def crescimento_anos():
+    try:
+        resultado = gerar_crescimento_anos()
+        return jsonify(resultado), 200
+    except Exception as e:
+        return jsonify({"erro": str(e)}), 500
+
+# ----- Outras rotas: login, produtos, vendas, etc -----
 # ----- Rotas de autenticação -----
 @app.route('/login', methods=['POST'])
 def login():
@@ -213,83 +242,6 @@ def dashboard():
     except Exception as e:
         print("Erro no dashboard:", e)
         return jsonify({'erro': str(e)}), 500
-
-
-@app.route("/api/faturamento", methods=["GET"])
-def faturamento():
-    try:
-        from sqlalchemy import create_engine
-        engine = create_engine(
-            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
-        )
-
-        df_vendas = pd.read_sql("SELECT valor_total, data_venda FROM vendas", engine)
-
-        if df_vendas.empty:
-            return jsonify({"mensal": [], "anual": 0}), 200
-
-        df_vendas["data_venda"] = pd.to_datetime(df_vendas["data_venda"], errors="coerce")
-        df_vendas = df_vendas.dropna(subset=["data_venda"])
-        df_vendas["mes"] = df_vendas["data_venda"].dt.strftime("%m/%Y")
-
-        faturamento_mensal = df_vendas.groupby("mes")["valor_total"].sum().reset_index()
-        faturamento_anual = df_vendas["valor_total"].sum()
-
-        return jsonify({
-            "anual": faturamento_anual,
-            "mensal": faturamento_mensal.to_dict(orient="records")
-        }), 200
-
-    except Exception as e:
-        print("Erro em /api/faturamento:", e)
-        return jsonify({"erro": str(e)}), 500
-
-
-# ----- Nova rota: Crescimento Anos -----
-@app.route("/api/crescimento-anos", methods=["GET"])
-def crescimento_anos():
-    try:
-        # Caminho relativo da planilha dentro do backend
-        caminho = os.path.join(os.path.dirname(__file__), "faturamento.xlsx")
-
-        if not os.path.exists(caminho):
-            return jsonify({"erro": f"Arquivo não encontrado: {caminho}"}), 404
-
-        # Lê a planilha
-        df = pd.read_excel(caminho)
-
-        # Converte coluna de mês para datetime
-        df["mes"] = pd.to_datetime(df["mes"], errors="coerce")
-        df = df.dropna(subset=["mes"])
-
-        # Cria coluna ano
-        df["ano"] = df["mes"].dt.year
-
-        # Filtra somente 2022, 2023 e 2024
-        df = df[df["ano"].isin([2022, 2023, 2024])]
-
-        # Prepara dicionário de crescimento por ano
-        crescimento = {}
-        for ano in [2022, 2023, 2024]:
-            df_ano = df[df["ano"] == ano]
-            df_ano_grouped = df_ano.groupby(df_ano["mes"].dt.strftime("%m/%Y"))["valor_total"].sum().reset_index()
-            crescimento[str(ano)] = {
-                "meses": df_ano_grouped["mes"].tolist(),
-                "valores": df_ano_grouped["valor_total"].tolist()
-            }
-
-        return jsonify(crescimento), 200
-
-    except Exception as e:
-        print("Erro em /api/crescimento-anos:", e)
-        return jsonify({"erro": str(e)}), 500
-    
-
-@app.after_request
-def add_header(response):
-    response.headers["Cache-Control"] = "no-store"
-    return response
-
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

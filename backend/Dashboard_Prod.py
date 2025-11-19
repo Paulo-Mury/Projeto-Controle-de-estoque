@@ -1,6 +1,7 @@
 import pandas as pd
 from datetime import datetime
 import pytz
+import os
 
 def gerar_dashboard(df_vendas, df_produtos):
     tz = pytz.timezone("America/Sao_Paulo")
@@ -25,7 +26,7 @@ def gerar_dashboard(df_vendas, df_produtos):
     faturamento_anual = df_vendas['valor_total'].sum()
 
     # ========================
-    # 📌 FATURAMENTO POR MÊS (GRÁFICO DE BARRAS)
+    # 📌 FATURAMENTO POR MÊS
     # ========================
     df_vendas['mes'] = df_vendas['data_venda'].dt.strftime('%m/%Y')
     faturamento_por_mes = (
@@ -33,19 +34,17 @@ def gerar_dashboard(df_vendas, df_produtos):
         .sum()
         .reset_index()
         .sort_values('mes')
-        .rename(columns={"valor_total": "valor_total"})
         .to_dict(orient='records')
     )
 
     # ========================
-    # 📌 CRESCIMENTO ANUAL (NOVO)
+    # 📌 CRESCIMENTO ANUAL
     # ========================
     df_vendas['ano'] = df_vendas['data_venda'].dt.year
     crescimento_anual = (
         df_vendas.groupby('ano')['valor_total']
         .sum()
         .reset_index()
-        .rename(columns={"valor_total": "valor"})
         .sort_values("ano")
         .to_dict(orient="records")
     )
@@ -58,15 +57,7 @@ def gerar_dashboard(df_vendas, df_produtos):
         .agg({'quantidade': 'sum', 'valor_total': 'sum'})
         .reset_index()
     )
-
-    df_merged = pd.merge(
-        prod_agrupado,
-        df_produtos,
-        left_on='produto_id',
-        right_on='id',
-        how='left'
-    )
-
+    df_merged = pd.merge(prod_agrupado, df_produtos, left_on='produto_id', right_on='id', how='left')
     produtos = (
         df_merged[['nome', 'quantidade', 'valor_total']]
         .sort_values('valor_total', ascending=False)
@@ -74,12 +65,38 @@ def gerar_dashboard(df_vendas, df_produtos):
     )
 
     # ========================
-    # 📌 RETORNO FINAL PARA O FRONT
+    # 📌 CRESCIMENTO POR PLANILHA (2022, 2023, 2024)
+    # ========================
+    planilha_path = os.path.join(os.getcwd(), "faturamento.xlsx")
+    crescimento_planilhas = {}
+    try:
+        df_planilha = pd.read_excel(planilha_path)
+        df_planilha["mes_venda"] = pd.to_datetime(df_planilha["mes_venda"], format="%Y-%m", errors="coerce")
+        df_planilha = df_planilha.dropna(subset=["mes_venda"])
+        df_planilha["ano"] = df_planilha["mes_venda"].dt.year
+
+        for ano in [2022, 2023, 2024]:
+            df_ano = df_planilha[df_planilha["ano"] == ano]
+            crescimento_planilhas[ano] = {
+                "meses": df_ano["mes_venda"].dt.strftime("%m/%Y").tolist(),
+                "valores": df_ano["valor_total"].tolist()
+            }
+    except Exception as e:
+        print("Erro ao ler planilha:", e)
+        crescimento_planilhas = {2022: {"meses": [], "valores": []},
+                                2023: {"meses": [], "valores": []},
+                                2024: {"meses": [], "valores": []}}
+
+    # ========================
+    # 📌 RETORNO FINAL
     # ========================
     return {
         "anual": float(faturamento_anual),
         "mensal": faturamento_por_mes,
         "crescimento_anual": crescimento_anual,
-        "produtos": produtos
+        "produtos": produtos,
+        "crescimento_2022": crescimento_planilhas[2022],
+        "crescimento_2023": crescimento_planilhas[2023],
+        "crescimento_2024": crescimento_planilhas[2024]
     }
 

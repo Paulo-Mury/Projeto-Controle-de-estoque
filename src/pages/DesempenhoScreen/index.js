@@ -1,22 +1,20 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ActivityIndicator, ScrollView, Dimensions } from "react-native";
+import { ScrollView, Text, ActivityIndicator, Dimensions } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { LineChart, BarChart } from "react-native-chart-kit";
 
 export default function DesempenhoScreen() {
   const [dashboard, setDashboard] = useState(null);
-  const [crescimento, setCrescimento] = useState(null);
+  const [crescimento, setCrescimento] = useState({});
   const isFocused = useIsFocused();
   const screenWidth = Dimensions.get("window").width - 20;
 
   const carregarDados = async () => {
     try {
-      // Dashboard normal
-      const resDashboard = await fetch("https://asc-production.up.railway.app/api/faturamento");
-      const dataDashboard = await resDashboard.json();
-      setDashboard(dataDashboard);
+      const resFaturamento = await fetch("https://asc-production.up.railway.app/api/faturamento");
+      const dataFaturamento = await resFaturamento.json();
+      setDashboard(dataFaturamento);
 
-      // Crescimento anual por ano (2022, 2023, 2024)
       const resCrescimento = await fetch("https://asc-production.up.railway.app/api/crescimento-anos");
       const dataCrescimento = await resCrescimento.json();
       setCrescimento(dataCrescimento);
@@ -29,21 +27,29 @@ export default function DesempenhoScreen() {
     if (isFocused) carregarDados();
   }, [isFocused]);
 
-  if (!dashboard || !crescimento)
+  if (!dashboard) {
     return <ActivityIndicator size="large" color="#000" style={{ marginTop: 50 }} />;
+  }
 
-  // Dados do gráfico de faturamento mensal
+  // Faturamento mensal
   const meses = dashboard?.mensal?.map(item => item.mes) || [];
-  const valores = dashboard?.mensal?.map(item => item.valor_total || 0) || [];
+  const valores = dashboard?.mensal?.map(item => item.valor_total) || [];
 
-  // Dados do gráfico de produtos vendidos
+  // Produtos mais vendidos
   const nomesProdutos = dashboard?.produtos?.map(p => p.nome) || [];
-  const quantidades = dashboard?.produtos?.map(p => p.quantidade || 0) || [];
+  const quantidades = dashboard?.produtos?.map(p => p.quantidade) || [];
 
-
-  // Dados dos gráficos de crescimento por ano
+  // Crescimento anual por ano
   const anos = ["2022", "2023", "2024"];
-  
+  const dadosCrescimento = anos.map(ano => {
+    const dados = crescimento[ano] || [];
+    return {
+      ano,
+      meses: dados.map(d => d.mes),
+      valores: dados.map(d => d.valor_total)
+    };
+  });
+
   return (
     <ScrollView style={{ flex: 1, padding: 15 }}>
       <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 10 }}>📊 Dashboard</Text>
@@ -61,10 +67,8 @@ export default function DesempenhoScreen() {
           backgroundGradientFrom: "#d4fc79",
           backgroundGradientTo: "#96e6a1",
           decimalPlaces: 2,
-          color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-          labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-          propsForLabels: { fontSize: 10 },
-          propsForBackgroundLines: { strokeDasharray: "" },
+          color: (opacity = 1) => `rgba(0,0,0,${opacity})`,
+          labelColor: (opacity = 1) => `rgba(0,0,0,${opacity})`,
         }}
         showValuesOnTopOfBars
         fromZero
@@ -74,10 +78,7 @@ export default function DesempenhoScreen() {
       {/* Produtos Mais Vendidos */}
       <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>📦 Produtos Mais Vendidos</Text>
       <LineChart
-        data={{
-          labels: nomesProdutos,
-          datasets: [{ data: quantidades }],
-        }}
+        data={{ labels: nomesProdutos, datasets: [{ data: quantidades }] }}
         width={screenWidth}
         height={260}
         yAxisSuffix="u"
@@ -86,25 +87,22 @@ export default function DesempenhoScreen() {
           backgroundGradientFrom: "#89f7fe",
           backgroundGradientTo: "#66a6ff",
           decimalPlaces: 0,
-          color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-          labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+          color: (opacity = 1) => `rgba(0,0,0,${opacity})`,
+          labelColor: (opacity = 1) => `rgba(0,0,0,${opacity})`,
           propsForDots: { r: "6", strokeWidth: "2", stroke: "#000" },
         }}
         bezier
         style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
       />
 
-      {/* Crescimento por ano */}
-      {anos.map(ano => (
-        <View key={ano}>
+      {/* Crescimento Anual 2022, 2023, 2024 */}
+      {dadosCrescimento.map(({ ano, meses, valores }) => (
+        <React.Fragment key={ano}>
           <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>
             📈 Crescimento {ano}
           </Text>
           <LineChart
-            data={{
-              labels: crescimento[ano]?.meses || [],
-              datasets: [{ data: crescimento[ano]?.valores || [] }],
-            }}
+            data={{ labels: meses, datasets: [{ data: valores }] }}
             width={screenWidth}
             height={260}
             yAxisLabel="R$"
@@ -113,14 +111,14 @@ export default function DesempenhoScreen() {
               backgroundGradientFrom: "#fbd786",
               backgroundGradientTo: "#f7797d",
               decimalPlaces: 2,
-              color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
-              labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+              color: (opacity = 1) => `rgba(0,0,0,${opacity})`,
+              labelColor: (opacity = 1) => `rgba(0,0,0,${opacity})`,
               propsForDots: { r: "6", strokeWidth: "2", stroke: "#000" },
             }}
             bezier
             style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
           />
-        </View>
+        </React.Fragment>
       ))}
     </ScrollView>
   );
