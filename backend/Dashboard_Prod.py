@@ -12,10 +12,7 @@ def gerar_dashboard(df_vendas, df_produtos):
             "anual": 0,
             "mensal": [],
             "crescimento_anual": [],
-            "produtos": [],
-            "crescimento_2022": {"meses": [], "valores": []},
-            "crescimento_2023": {"meses": [], "valores": []},
-            "crescimento_2024": {"meses": [], "valores": []},
+            "produtos": []
         }
 
     # --- Ajuste de datas ---
@@ -31,7 +28,7 @@ def gerar_dashboard(df_vendas, df_produtos):
     # ========================
     # 📌 FATURAMENTO POR MÊS
     # ========================
-    df_vendas['mes'] = df_vendas['data_venda'].dt.strftime('%b').str.upper()  # JAN, FEB, MAR...
+    df_vendas['mes'] = df_vendas['data_venda'].dt.strftime('%b').str.upper()  # JAN, FEB...
     faturamento_por_mes = (
         df_vendas.groupby('mes')['valor_total']
         .sum()
@@ -68,21 +65,25 @@ def gerar_dashboard(df_vendas, df_produtos):
     )
 
     # ========================
-    # 📌 CRESCIMENTO POR ANO (arquivos separados)
+    # 📌 CRESCIMENTO POR PLANILHA (2022, 2023, 2024)
     # ========================
+    anos = [2022, 2023, 2024]
     crescimento_planilhas = {}
-    for ano in [2022, 2023, 2024]:
+
+    for ano in anos:
+        path = f"faturamento_{ano}.xlsx"
         try:
-            planilha_path = os.path.join(os.getcwd(), f"faturamento_{ano}.xlsx")
-            df_planilha = pd.read_excel(planilha_path)
-            df_planilha["mes_venda"] = pd.to_datetime(df_planilha["mes_venda"], format="%Y-%m", errors="coerce")
-            df_planilha = df_planilha.dropna(subset=["mes_venda"])
+            df_fat = pd.read_excel(path)
+            df_fat['mes_venda'] = pd.to_datetime(df_fat['mes_venda'], format="%Y-%m", errors="coerce")
+            df_fat = df_fat.dropna(subset=['mes_venda'])
             crescimento_planilhas[ano] = {
-                "meses": df_planilha["mes_venda"].dt.strftime("%m/%Y").tolist(),
-                "valores": df_planilha["valor_total"].tolist()
+                "meses": df_fat['mes_venda'].dt.strftime('%b').str.upper().tolist(),  # JAN, FEB...
+                "valores": df_fat['valor_total'].tolist()
             }
+        except FileNotFoundError:
+            crescimento_planilhas[ano] = {"meses": [], "valores": []}
         except Exception as e:
-            print(f"Erro ao ler faturamento_{ano}.xlsx:", e)
+            print(f"Erro ao ler {path}:", e)
             crescimento_planilhas[ano] = {"meses": [], "valores": []}
 
     # ========================
