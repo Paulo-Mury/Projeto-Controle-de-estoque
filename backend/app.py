@@ -26,13 +26,14 @@ def get_cursor():
     conn = get_db_connection()
     return conn, conn.cursor()
 
-# ----- Rotas principais -----
+# ----- Rotas de dashboard -----
 @app.route('/api/faturamento', methods=['GET'])
 def faturamento():
     try:
         from sqlalchemy import create_engine
         engine = create_engine(
-            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@"
+            f"{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
         )
 
         df_vendas = pd.read_sql("SELECT * FROM vendas", engine)
@@ -50,19 +51,46 @@ def faturamento():
 @app.route("/api/crescimento-anos", methods=["GET"])
 def crescimento_anos():
     try:
-        df_vendas = pd.read_excel("faturamento.xlsx")
+        # Lê as planilhas separadas
+        planilhas = ["faturamento_2022.xlsx", "faturamento_2023.xlsx", "faturamento_2024.xlsx"]
+        df_list = []
+
+        for plan in planilhas:
+            if os.path.exists(plan):
+                df_temp = pd.read_excel(plan)
+                df_list.append(df_temp)
+        
+        if not df_list:
+            return jsonify({"erro": "Nenhuma planilha de faturamento encontrada"}), 404
+
+        df_vendas = pd.concat(df_list, ignore_index=True)
         df_produtos = pd.read_excel("produtos.xlsx")
 
         resultado = gerar_dashboard(df_vendas, df_produtos)
-        # Retorna apenas os crescimentos anuais
         return jsonify(resultado.get("crescimento_anual", [])), 200
 
     except Exception as e:
-        print("Erro em /api/crescimento-anos:", e)
         return jsonify({"erro": str(e)}), 500
-    
-# ----- Outras rotas: login, produtos, vendas, etc -----
-# ----- Rotas de autenticação -----
+
+@app.route('/dashboard', methods=['GET'])
+def dashboard():
+    try:
+        from sqlalchemy import create_engine
+        engine = create_engine(
+            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@"
+            f"{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+        )
+
+        df_vendas = pd.read_sql("SELECT * FROM vendas", engine)
+        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", engine)
+
+        resultado = gerar_dashboard(df_vendas, df_produtos)
+        return jsonify(resultado), 200
+
+    except Exception as e:
+        return jsonify({'erro': str(e)}), 500
+
+# ----- Rotas de login e usuários -----
 @app.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
@@ -84,7 +112,6 @@ def login():
     else:
         return jsonify({'error': 'Login ou senha incorreto!'}), 401
 
-
 @app.route('/usuarios', methods=['GET'])
 def listar_usuarios():
     conn, cursor = get_cursor()
@@ -93,7 +120,6 @@ def listar_usuarios():
     cursor.close()
     conn.close()
     return jsonify(resultado), 200
-
 
 @app.route('/cadastrar', methods=['POST'])
 def cadastrar():
@@ -113,9 +139,7 @@ def cadastrar():
     conn.commit()
     cursor.close()
     conn.close()
-
     return jsonify({'message': 'Usuário cadastrado com sucesso!'}), 200
-
 
 @app.route('/usuarios/<login>', methods=['DELETE'])
 def remover_usuario(login):
@@ -125,7 +149,6 @@ def remover_usuario(login):
     cursor.close()
     conn.close()
     return '', 204
-
 
 # ----- Rotas de produtos -----
 @app.route('/produtos', methods=['POST'])
@@ -146,7 +169,6 @@ def cadastrar_produto():
     conn.close()
     return jsonify({'message': 'Produto cadastrado com sucesso!'}), 200
 
-
 @app.route('/produtos/<int:id>', methods=['DELETE'])
 def remover_produto(id):
     conn, cursor = get_cursor()
@@ -155,7 +177,6 @@ def remover_produto(id):
     cursor.close()
     conn.close()
     return jsonify({"message": "Produto removido com sucesso!"}), 200
-
 
 @app.route('/produtos/<int:id>', methods=['PUT'])
 def atualizar_produto(id):
@@ -171,7 +192,6 @@ def atualizar_produto(id):
     conn.close()
     return jsonify({'message': 'Quantidade atualizada!'})
 
-
 @app.route('/produtos', methods=['GET'])
 def listar_produtos():
     conn, cursor = get_cursor()
@@ -184,7 +204,6 @@ def listar_produtos():
         item['preco'] = float(item['preco']) if item['preco'] is not None else 0.0
 
     return jsonify(resultado), 200
-
 
 # ----- Rotas de vendas -----
 @app.route('/vendas', methods=['POST'])
@@ -229,38 +248,7 @@ def registrar_venda():
         cursor.close()
         conn.close()
 
-
-# ----- Rotas de Dashboard -----
-@app.route("/api/crescimento-anos", methods=["GET"])
-def crescimento_anos():
-    try:
-        # Lista dos arquivos por ano
-        arquivos = {
-            2022: "faturamento_2022.xlsx",
-            2023: "faturamento_2023.xlsx",
-            2024: "faturamento_2024.xlsx"
-        }
-
-        crescimento_planilhas = {}
-
-        for ano, arquivo in arquivos.items():
-            if os.path.exists(arquivo):
-                df = pd.read_excel(arquivo)
-                df["mes_venda"] = pd.to_datetime(df["mes_venda"], format="%Y-%m", errors="coerce")
-                df = df.dropna(subset=["mes_venda"])
-                crescimento_planilhas[ano] = {
-                    "meses": df["mes_venda"].dt.strftime("%m/%Y").tolist(),
-                    "valores": df["valor_total"].tolist()
-                }
-            else:
-                crescimento_planilhas[ano] = {"meses": [], "valores": []}
-
-        return jsonify(crescimento_planilhas), 200
-
-    except Exception as e:
-        print("Erro em /api/crescimento-anos:", e)
-        return jsonify({"erro": str(e)}), 500
-
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
+
