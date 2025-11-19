@@ -50,34 +50,30 @@ def faturamento():
 
 @app.route("/api/crescimento-anos", methods=["GET"])
 def crescimento_anos():
-    try:
-        # Pega produtos do MySQL
-        from sqlalchemy import create_engine
-        engine = create_engine(
-            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
-        )
-        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", engine)
+    anos = [2022, 2023, 2024]
+    crescimento_planilhas = {}
 
-        # Lê arquivos Excel separados por ano
-        crescimento_planilhas = {}
-        for ano in [2022, 2023, 2024]:
-            path = f"faturamento_{ano}.xlsx"
-            if os.path.exists(path):
-                df = pd.read_excel(path)
-                df["mes_venda"] = pd.to_datetime(df["mes_venda"], format="%Y-%m", errors="coerce")
-                df = df.dropna(subset=["mes_venda"])
-                crescimento_planilhas[ano] = {
-                    "meses": df["mes_venda"].dt.strftime("%m/%Y").tolist(),
-                    "valores": df["valor_total"].tolist()
-                }
-            else:
-                crescimento_planilhas[ano] = {"meses": [], "valores": []}
+    for ano in anos:
+        path = f"faturamento_{ano}.xlsx"
+        try:
+            df_fat = pd.read_excel(path)
+            # Converte a coluna mes_venda para datetime
+            df_fat['mes_venda'] = pd.to_datetime(df_fat['mes_venda'], format="%Y-%m", errors="coerce")
+            df_fat = df_fat.dropna(subset=['mes_venda'])
+            df_fat['ano'] = df_fat['mes_venda'].dt.year
 
-        return jsonify(crescimento_planilhas), 200
+            crescimento_planilhas[ano] = {
+                "meses": df_fat['mes_venda'].dt.strftime("%m/%Y").tolist(),
+                "valores": df_fat['valor_total'].tolist()
+            }
+        except FileNotFoundError:
+            # Caso o arquivo não exista
+            crescimento_planilhas[ano] = {"meses": [], "valores": []}
+        except Exception as e:
+            print(f"Erro ao ler faturamento_{ano}.xlsx:", e)
+            crescimento_planilhas[ano] = {"meses": [], "valores": []}
 
-    except Exception as e:
-        print("Erro em /api/crescimento-anos:", e)
-        return jsonify({"erro": str(e)}), 500
+    return jsonify(crescimento_planilhas), 200
 
 
 @app.route('/dashboard', methods=['GET'])
