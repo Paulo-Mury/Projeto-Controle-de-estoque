@@ -50,27 +50,31 @@ def faturamento():
 
 @app.route("/api/crescimento-anos", methods=["GET"])
 def crescimento_anos():
-    try:
-        # Lê as planilhas separadas
-        planilhas = ["faturamento_2022.xlsx", "faturamento_2023.xlsx", "faturamento_2024.xlsx"]
-        df_list = []
+    anos = [2022, 2023, 2024]
+    crescimento_planilhas = {}
 
-        for plan in planilhas:
-            if os.path.exists(plan):
-                df_temp = pd.read_excel(plan)
-                df_list.append(df_temp)
-        
-        if not df_list:
-            return jsonify({"erro": "Nenhuma planilha de faturamento encontrada"}), 404
+    for ano in anos:
+        path = f"faturamento_{ano}.xlsx"
+        try:
+            df_fat = pd.read_excel(path)
+            # Converte a coluna mes_venda para datetime
+            df_fat['mes_venda'] = pd.to_datetime(df_fat['mes_venda'], format="%Y-%m", errors="coerce")
+            df_fat = df_fat.dropna(subset=['mes_venda'])
+            df_fat['ano'] = df_fat['mes_venda'].dt.year
 
-        df_vendas = pd.concat(df_list, ignore_index=True)
-        df_produtos = pd.read_excel("produtos.xlsx")
+            crescimento_planilhas[ano] = {
+                "meses": df_fat['mes_venda'].dt.strftime("%m/%Y").tolist(),
+                "valores": df_fat['valor_total'].tolist()
+            }
+        except FileNotFoundError:
+            # Caso o arquivo não exista
+            crescimento_planilhas[ano] = {"meses": [], "valores": []}
+        except Exception as e:
+            print(f"Erro ao ler faturamento_{ano}.xlsx:", e)
+            crescimento_planilhas[ano] = {"meses": [], "valores": []}
 
-        resultado = gerar_dashboard(df_vendas, df_produtos)
-        return jsonify(resultado.get("crescimento_anual", [])), 200
+    return jsonify(crescimento_planilhas), 200
 
-    except Exception as e:
-        return jsonify({"erro": str(e)}), 500
 
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
@@ -252,4 +256,4 @@ if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
  
- 
+
