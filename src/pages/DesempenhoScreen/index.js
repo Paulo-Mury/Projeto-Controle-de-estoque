@@ -78,9 +78,6 @@ export default function DesempenhoScreen() {
         showValuesOnTopOfBars
         fromZero
         style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
-         formatYLabel={(yValue) =>
-        `R$ ${Number(yValue).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
-        }
       />
 
       {/* Produtos Mais Vendidos */}
@@ -103,7 +100,7 @@ export default function DesempenhoScreen() {
         style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
       />
 
-      {/*Faturamento Anual 2022, 2023, 2024 */}
+      {/* Crescimento Anual 2022, 2023, 2024 */}
       {dadosCrescimento.map(({ ano, meses, valores }) => (
         <React.Fragment key={ano}>
           <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>
