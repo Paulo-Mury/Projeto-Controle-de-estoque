@@ -5,7 +5,7 @@ import bcrypt
 from dotenv import load_dotenv
 import os
 import pandas as pd
-from Dashboard_Prod import gerar_dashboard, gerar_crescimento_anos
+from Dashboard_Prod import gerar_dashboard
 
 app = Flask(__name__)
 CORS(app)
