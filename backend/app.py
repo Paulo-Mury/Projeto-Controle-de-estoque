@@ -51,31 +51,29 @@ def faturamento():
 @app.route("/api/crescimento-anos", methods=["GET"])
 def crescimento_anos():
     try:
-        # --- Lê os dados de faturamento diretamente das planilhas por ano ---
-        anos = [2022, 2023, 2024]
-        crescimento_array = []
+        # Pega produtos do MySQL
+        from sqlalchemy import create_engine
+        engine = create_engine(
+            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
+        )
+        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", engine)
 
-        for ano in anos:
-            arquivo = f"faturamento_{ano}.xlsx"
-            if os.path.exists(arquivo):
-                df = pd.read_excel(arquivo)
-                # Ajusta o formato de data
+        # Lê arquivos Excel separados por ano
+        crescimento_planilhas = {}
+        for ano in [2022, 2023, 2024]:
+            path = f"faturamento_{ano}.xlsx"
+            if os.path.exists(path):
+                df = pd.read_excel(path)
                 df["mes_venda"] = pd.to_datetime(df["mes_venda"], format="%Y-%m", errors="coerce")
                 df = df.dropna(subset=["mes_venda"])
-                crescimento_array.append({
-                    "ano": ano,
+                crescimento_planilhas[ano] = {
                     "meses": df["mes_venda"].dt.strftime("%m/%Y").tolist(),
                     "valores": df["valor_total"].tolist()
-                })
+                }
             else:
-                # Caso o arquivo não exista, retorna array vazio
-                crescimento_array.append({
-                    "ano": ano,
-                    "meses": [],
-                    "valores": []
-                })
+                crescimento_planilhas[ano] = {"meses": [], "valores": []}
 
-        return jsonify(crescimento_array), 200
+        return jsonify(crescimento_planilhas), 200
 
     except Exception as e:
         print("Erro em /api/crescimento-anos:", e)
