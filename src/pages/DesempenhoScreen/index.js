@@ -31,43 +31,39 @@ export default function DesempenhoScreen() {
     return <ActivityIndicator size="large" color="#000" style={{ marginTop: 50 }} />;
   }
 
-  // Função para abreviar meses
-  const abreviarMes = (mesStr) => {
-    if (!mesStr) return "";
-    const [ano, mes] = mesStr.split("-"); // "2023-01"
-    const meses = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"];
-    const indice = parseInt(mes, 10) - 1;
-    return meses[indice] || "";
-  };
+  // --- Faturamento mensal com meses abreviados ---
+  const meses = dashboard?.mensal?.map(item => {
+    const date = new Date(item.mes + "-01"); // cria Date a partir de "YYYY-MM"
+    if (isNaN(date)) return item.mes;
+    return date.toLocaleString('pt-BR', { month: 'short' }).toUpperCase(); // JAN, FEV...
+  }) || [];
+  const valores = dashboard?.mensal?.map(item => parseFloat(item.valor_total.toFixed(2))) || [];
 
-  // Função para formatar valores em R$
-  const formatarValor = (valor) => {
-    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  };
-
-  // Faturamento mensal
-  const meses = dashboard?.mensal?.map(item => abreviarMes(item.mes)) || [];
-  const valores = dashboard?.mensal?.map(item => item.valor_total) || [];
-
-  // Produtos mais vendidos
+  // --- Produtos mais vendidos ---
   const nomesProdutos = dashboard?.produtos?.map(p => p.nome) || [];
   const quantidades = dashboard?.produtos?.map(p => p.quantidade) || [];
 
-  // Crescimento anual por ano
+  // --- Crescimento anual 2022, 2023, 2024 ---
   const anos = ["2022", "2023", "2024"];
   const dadosCrescimento = anos.map(ano => {
     const dados = crescimento[ano] || { meses: [], valores: [] };
+    const mesesAbrev = dados.meses.map(m => {
+      const date = new Date(m + "-01");
+      if (isNaN(date)) return m;
+      return date.toLocaleString('pt-BR', { month: 'short' }).toUpperCase();
+    });
+    const valoresFix = dados.valores.map(v => parseFloat(v.toFixed(2)));
     return {
       ano,
-      meses: (dados.meses || []).map(m => abreviarMes(m)),
-      valores: dados.valores || []
+      meses: mesesAbrev,
+      valores: valoresFix
     };
   });
 
   return (
     <ScrollView style={{ flex: 1, padding: 15 }}>
       <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 10 }}>📊 Dashboard</Text>
-      <Text>💵 Faturamento Anual: {formatarValor(dashboard.anual)}</Text>
+      <Text>💵 Faturamento Anual: R$ {dashboard.anual.toFixed(2)}</Text>
 
       {/* Faturamento Mensal */}
       <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>📅 Faturamento Mensal</Text>
@@ -75,7 +71,7 @@ export default function DesempenhoScreen() {
         data={{ labels: meses, datasets: [{ data: valores }] }}
         width={screenWidth}
         height={260}
-        yAxisLabel="R$ "
+        yAxisLabel="R$"
         chartConfig={{
           backgroundColor: "#fff",
           backgroundGradientFrom: "#d4fc79",
@@ -119,7 +115,7 @@ export default function DesempenhoScreen() {
             data={{ labels: meses, datasets: [{ data: valores }] }}
             width={screenWidth}
             height={260}
-            yAxisLabel="R$ "
+            yAxisLabel="R$"
             chartConfig={{
               backgroundColor: "#fff",
               backgroundGradientFrom: "#fbd786",
