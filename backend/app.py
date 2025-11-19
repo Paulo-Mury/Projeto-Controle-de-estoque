@@ -50,16 +50,17 @@ def faturamento():
 @app.route("/api/crescimento-anos", methods=["GET"])
 def crescimento_anos():
     try:
-        # Pega os dados do banco ou da planilha
-        # Exemplo:
-        resultado = gerar_dashboard()
-        # Retorna apenas o crescimento anual (2022, 2023, 2024)
+        df_vendas = pd.read_excel("faturamento.xlsx")
+        df_produtos = pd.read_excel("produtos.xlsx")
+
+        resultado = gerar_dashboard(df_vendas, df_produtos)
+        # Retorna apenas os crescimentos anuais
         return jsonify(resultado.get("crescimento_anual", [])), 200
 
     except Exception as e:
         print("Erro em /api/crescimento-anos:", e)
         return jsonify({"erro": str(e)}), 500
-
+    
 # ----- Outras rotas: login, produtos, vendas, etc -----
 # ----- Rotas de autenticação -----
 @app.route('/login', methods=['POST'])
