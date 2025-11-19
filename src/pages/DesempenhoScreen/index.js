@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ScrollView, Text, ActivityIndicator, Dimensions } from "react-native";
+import { ScrollView, Text, ActivityIndicator, Dimensions, Alert } from "react-native";
 import { useIsFocused } from "@react-navigation/native";
 import { LineChart, BarChart } from "react-native-chart-kit";
 
@@ -31,29 +31,41 @@ export default function DesempenhoScreen() {
     return <ActivityIndicator size="large" color="#000" style={{ marginTop: 50 }} />;
   }
 
+  const formatarMoeda = (valor) =>
+    valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+  const abreviarMes = (mesStr) => {
+    if (!mesStr) return "";
+    const date = new Date(mesStr);
+    return date.toLocaleString("pt-BR", { month: "short" }).toUpperCase();
+  };
+
   // Faturamento mensal
-  const meses = dashboard?.mensal?.map(item => item.mes) || [];
-  const valores = dashboard?.mensal?.map(item => item.valor_total) || [];
+  const meses = dashboard?.mensal?.map(item => abreviarMes(item.mes)) || [];
+  const valores = dashboard?.mensal?.map(item => Number(item.valor_total.toFixed(2))) || [];
 
   // Produtos mais vendidos
   const nomesProdutos = dashboard?.produtos?.map(p => p.nome) || [];
   const quantidades = dashboard?.produtos?.map(p => p.quantidade) || [];
 
-  // Crescimento anual por ano
+  // Crescimento anual
   const anos = ["2022", "2023", "2024"];
   const dadosCrescimento = anos.map(ano => {
     const dados = crescimento[ano] || { meses: [], valores: [] };
-    return {
-      ano,
-      meses: dados.meses || [],
-      valores: dados.valores || []
-    };
+    const mesesAno = dados.meses?.map(m => abreviarMes(m)) || [];
+    const valoresAno = (dados.valores || []).map(v => Number(v.toFixed(2)));
+    return { ano, meses: mesesAno, valores: valoresAno };
   });
+
+  // Função para mostrar tooltip ao clicar
+  const handleDataPointClick = (value, label) => {
+    Alert.alert(label, formatarMoeda(value));
+  };
 
   return (
     <ScrollView style={{ flex: 1, padding: 15 }}>
       <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 10 }}>📊 Dashboard</Text>
-      <Text>💵 Faturamento Anual: R$ {dashboard.anual.toFixed(2)}</Text>
+      <Text>💵 Faturamento Anual: {formatarMoeda(dashboard.anual)}</Text>
 
       {/* Faturamento Mensal */}
       <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>📅 Faturamento Mensal</Text>
@@ -61,7 +73,7 @@ export default function DesempenhoScreen() {
         data={{ labels: meses, datasets: [{ data: valores }] }}
         width={screenWidth}
         height={260}
-        yAxisLabel="R$"
+        yAxisLabel="R$ "
         chartConfig={{
           backgroundColor: "#fff",
           backgroundGradientFrom: "#d4fc79",
@@ -73,6 +85,7 @@ export default function DesempenhoScreen() {
         showValuesOnTopOfBars
         fromZero
         style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
+        onDataPointClick={({ value, index }) => handleDataPointClick(value, meses[index])}
       />
 
       {/* Produtos Mais Vendidos */}
@@ -93,19 +106,18 @@ export default function DesempenhoScreen() {
         }}
         bezier
         style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
+        onDataPointClick={({ value, index }) => handleDataPointClick(value, nomesProdutos[index])}
       />
 
-      {/* Crescimento Anual 2022, 2023, 2024 */}
+      {/* Crescimento Anual */}
       {dadosCrescimento.map(({ ano, meses, valores }) => (
         <React.Fragment key={ano}>
-          <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>
-            📈 Crescimento {ano}
-          </Text>
+          <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>📈 Crescimento {ano}</Text>
           <LineChart
             data={{ labels: meses, datasets: [{ data: valores }] }}
             width={screenWidth}
             height={260}
-            yAxisLabel="R$"
+            yAxisLabel="R$ "
             chartConfig={{
               backgroundColor: "#fff",
               backgroundGradientFrom: "#fbd786",
@@ -117,6 +129,7 @@ export default function DesempenhoScreen() {
             }}
             bezier
             style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
+            onDataPointClick={({ value, index }) => handleDataPointClick(value, meses[index])}
           />
         </React.Fragment>
       ))}
