@@ -12,7 +12,10 @@ def gerar_dashboard(df_vendas, df_produtos):
             "anual": 0,
             "mensal": [],
             "crescimento_anual": [],
-            "produtos": []
+            "produtos": [],
+            "crescimento_2022": {"meses": [], "valores": []},
+            "crescimento_2023": {"meses": [], "valores": []},
+            "crescimento_2024": {"meses": [], "valores": []},
         }
 
     # --- Ajuste de datas ---
@@ -65,27 +68,22 @@ def gerar_dashboard(df_vendas, df_produtos):
     )
 
     # ========================
-    # 📌 CRESCIMENTO POR PLANILHA (2022, 2023, 2024)
+    # 📌 CRESCIMENTO POR ANO (arquivos separados)
     # ========================
-    planilha_path = os.path.join(os.getcwd(), "faturamento.xlsx")
     crescimento_planilhas = {}
-    try:
-        df_planilha = pd.read_excel(planilha_path)
-        df_planilha["mes_venda"] = pd.to_datetime(df_planilha["mes_venda"], format="%Y-%m", errors="coerce")
-        df_planilha = df_planilha.dropna(subset=["mes_venda"])
-        df_planilha["ano"] = df_planilha["mes_venda"].dt.year
-
-        for ano in [2022, 2023, 2024]:
-            df_ano = df_planilha[df_planilha["ano"] == ano]
+    for ano in [2022, 2023, 2024]:
+        try:
+            planilha_path = os.path.join(os.getcwd(), f"faturamento_{ano}.xlsx")
+            df_planilha = pd.read_excel(planilha_path)
+            df_planilha["mes_venda"] = pd.to_datetime(df_planilha["mes_venda"], format="%Y-%m", errors="coerce")
+            df_planilha = df_planilha.dropna(subset=["mes_venda"])
             crescimento_planilhas[ano] = {
-                "meses": df_ano["mes_venda"].dt.strftime("%m/%Y").tolist(),
-                "valores": df_ano["valor_total"].tolist()
+                "meses": df_planilha["mes_venda"].dt.strftime("%m/%Y").tolist(),
+                "valores": df_planilha["valor_total"].tolist()
             }
-    except Exception as e:
-        print("Erro ao ler planilha:", e)
-        crescimento_planilhas = {2022: {"meses": [], "valores": []},
-                                2023: {"meses": [], "valores": []},
-                                2024: {"meses": [], "valores": []}}
+        except Exception as e:
+            print(f"Erro ao ler faturamento_{ano}.xlsx:", e)
+            crescimento_planilhas[ano] = {"meses": [], "valores": []}
 
     # ========================
     # 📌 RETORNO FINAL

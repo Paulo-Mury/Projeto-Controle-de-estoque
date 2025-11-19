@@ -231,23 +231,35 @@ def registrar_venda():
 
 
 # ----- Rotas de Dashboard -----
-@app.route('/dashboard', methods=['GET'])
-def dashboard():
+@app.route("/api/crescimento-anos", methods=["GET"])
+def crescimento_anos():
     try:
-        from sqlalchemy import create_engine
-        engine = create_engine(
-            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
-        )
+        # Lista dos arquivos por ano
+        arquivos = {
+            2022: "faturamento_2022.xlsx",
+            2023: "faturamento_2023.xlsx",
+            2024: "faturamento_2024.xlsx"
+        }
 
-        df_vendas = pd.read_sql("SELECT * FROM vendas", engine)
-        df_produtos = pd.read_sql("SELECT id, nome FROM produtos", engine)
+        crescimento_planilhas = {}
 
-        resultado = gerar_dashboard(df_vendas, df_produtos)
-        return jsonify(resultado), 200
+        for ano, arquivo in arquivos.items():
+            if os.path.exists(arquivo):
+                df = pd.read_excel(arquivo)
+                df["mes_venda"] = pd.to_datetime(df["mes_venda"], format="%Y-%m", errors="coerce")
+                df = df.dropna(subset=["mes_venda"])
+                crescimento_planilhas[ano] = {
+                    "meses": df["mes_venda"].dt.strftime("%m/%Y").tolist(),
+                    "valores": df["valor_total"].tolist()
+                }
+            else:
+                crescimento_planilhas[ano] = {"meses": [], "valores": []}
+
+        return jsonify(crescimento_planilhas), 200
 
     except Exception as e:
-        print("Erro no dashboard:", e)
-        return jsonify({'erro': str(e)}), 500
+        print("Erro em /api/crescimento-anos:", e)
+        return jsonify({"erro": str(e)}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
