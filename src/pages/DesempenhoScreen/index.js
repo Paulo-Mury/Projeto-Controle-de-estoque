@@ -42,11 +42,11 @@ export default function DesempenhoScreen() {
   // Crescimento anual por ano
   const anos = ["2022", "2023", "2024"];
   const dadosCrescimento = anos.map(ano => {
-    const dados = crescimento[ano] || [];
+    const dados = crescimento[ano] || { meses: [], valores: [] };
     return {
       ano,
-      meses: dados.map(d => d.mes),
-      valores: dados.map(d => d.valor_total)
+      meses: dados.meses || [],
+      valores: dados.valores || []
     };
   });
 
