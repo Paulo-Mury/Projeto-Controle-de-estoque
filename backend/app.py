@@ -26,8 +26,8 @@ def get_cursor():
     conn = get_db_connection()
     return conn, conn.cursor()
 
-# ----- Rotas -----
 
+# ----- Rotas de autenticação -----
 @app.route('/login', methods=['POST'])
 def login():
     data = request.get_json()
@@ -92,6 +92,7 @@ def remover_usuario(login):
     return '', 204
 
 
+# ----- Rotas de produtos -----
 @app.route('/produtos', methods=['POST'])
 def cadastrar_produto():
     data = request.get_json()
@@ -150,6 +151,7 @@ def listar_produtos():
     return jsonify(resultado), 200
 
 
+# ----- Rotas de vendas -----
 @app.route('/vendas', methods=['POST'])
 def registrar_venda():
     data = request.get_json()
@@ -193,6 +195,7 @@ def registrar_venda():
         conn.close()
 
 
+# ----- Rotas de Dashboard -----
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
     try:
@@ -204,16 +207,13 @@ def dashboard():
         df_vendas = pd.read_sql("SELECT * FROM vendas", engine)
         df_produtos = pd.read_sql("SELECT id, nome FROM produtos", engine)
 
-        if 'data_venda' in df_vendas.columns:
-            df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
-            df_vendas = df_vendas.dropna(subset=['data_venda'])
-
         resultado = gerar_dashboard(df_vendas, df_produtos)
         return jsonify(resultado), 200
 
     except Exception as e:
         print("Erro no dashboard:", e)
         return jsonify({'erro': str(e)}), 500
+
 
 @app.route("/api/faturamento", methods=["GET"])
 def faturamento():
@@ -232,12 +232,7 @@ def faturamento():
         df_vendas = df_vendas.dropna(subset=["data_venda"])
         df_vendas["mes"] = df_vendas["data_venda"].dt.strftime("%m/%Y")
 
-        # Faturamento mensal
-        faturamento_mensal = (
-            df_vendas.groupby("mes")["valor_total"].sum().reset_index()
-        )
-
-        # Faturamento anual
+        faturamento_mensal = df_vendas.groupby("mes")["valor_total"].sum().reset_index()
         faturamento_anual = df_vendas["valor_total"].sum()
 
         return jsonify({
@@ -250,33 +245,33 @@ def faturamento():
         return jsonify({"erro": str(e)}), 500
 
 
-@app.route("/api/produtos", methods=["GET"])
-def produtos_vendidos():
+# ----- Nova rota: Crescimento Anos -----
+@app.route("/api/crescimento-anos", methods=["GET"])
+def api_crescimento_anos():
     try:
-        from sqlalchemy import create_engine
-        engine = create_engine(
-            f"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASSWORD')}@{os.getenv('DB_HOST')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME')}"
-        )
+        caminho = os.path.join(os.getcwd(), "faturamento.xlsx")
+        df = pd.read_excel(caminho)
+        df["mes_venda"] = pd.to_datetime(df["mes_venda"], errors="coerce")
+        df = df.dropna(subset=["mes_venda"])
+        df["ano"] = df["mes_venda"].dt.year
+        df = df[df["ano"].isin([2022, 2023, 2024])]
 
-        query = """
-            SELECT p.nome AS produto, SUM(v.quantidade) AS quantidade_total, SUM(v.valor_total) AS valor_total
-            FROM vendas v
-            JOIN produtos p ON v.produto_id = p.id
-            GROUP BY p.nome
-            ORDER BY valor_total DESC;
-        """
-        df = pd.read_sql(query, engine)
+        crescimento = df.groupby("ano")["valor_total"].sum().reset_index().sort_values("ano")
 
-        return jsonify(df.to_dict(orient="records")), 200
-
+        return jsonify({
+            "anos": crescimento["ano"].astype(str).tolist(),
+            "valores": crescimento["valor_total"].tolist()
+        }), 200
     except Exception as e:
-        print("Erro em /api/produtos:", e)
+        print("Erro em /api/crescimento-anos:", e)
         return jsonify({"erro": str(e)}), 500
+
 
 @app.after_request
 def add_header(response):
     response.headers["Cache-Control"] = "no-store"
     return response
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

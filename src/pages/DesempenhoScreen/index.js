@@ -4,24 +4,22 @@ import { useIsFocused } from "@react-navigation/native";
 import { LineChart, BarChart } from "react-native-chart-kit";
 
 export default function DesempenhoScreen() {
-  const [faturamento, setFaturamento] = useState(null);
-  const [produtos, setProdutos] = useState([]);
-  const [tooltip, setTooltip] = useState(null);
+  const [dashboard, setDashboard] = useState(null);
+  const [crescimento, setCrescimento] = useState(null);
   const isFocused = useIsFocused();
   const screenWidth = Dimensions.get("window").width - 20;
 
   const carregarDados = async () => {
     try {
-      const [fatRes, prodRes] = await Promise.all([
-        fetch("https://asc-production.up.railway.app/api/faturamento"),
-        fetch("https://asc-production.up.railway.app/api/produtos"),
-      ]);
+      // Dashboard normal
+      const resDashboard = await fetch("https://asc-production.up.railway.app/api/faturamento");
+      const dataDashboard = await resDashboard.json();
+      setDashboard(dataDashboard);
 
-      const fatData = await fatRes.json();
-      const prodData = await prodRes.json();
-
-      setFaturamento(fatData);
-      setProdutos(prodData);
+      // Crescimento anual por ano (2022, 2023, 2024)
+      const resCrescimento = await fetch("https://asc-production.up.railway.app/api/crescimento-anos");
+      const dataCrescimento = await resCrescimento.json();
+      setCrescimento(dataCrescimento);
     } catch (err) {
       console.error("Erro ao carregar dashboard:", err);
     }
@@ -31,29 +29,29 @@ export default function DesempenhoScreen() {
     if (isFocused) carregarDados();
   }, [isFocused]);
 
-  if (!faturamento || produtos.length === 0)
+  if (!dashboard || !crescimento)
     return <ActivityIndicator size="large" color="#000" style={{ marginTop: 50 }} />;
 
-  // Dados para gráfico de faturamento
-  const meses = faturamento.mensal.map((item) => item.mes);
-  const valores = faturamento.mensal.map((item) => item.valor_total);
+  // Dados do gráfico de faturamento mensal
+  const meses = dashboard?.mensal?.map(item => item.mes) || [];
+  const valores = dashboard?.mensal?.map(item => item.valor_total) || [];
 
-  // Dados para gráfico de produtos
-  const nomesProdutos = produtos.map((p) => p.produto);
-  const quantidades = produtos.map((p) => p.quantidade_total);
+  // Dados do gráfico de produtos vendidos
+  const nomesProdutos = dashboard?.produtos?.map(p => p.nome) || [];
+  const quantidades = dashboard?.produtos?.map(p => p.quantidade) || [];
 
+  // Dados dos gráficos de crescimento por ano
+  const anos = ["2022", "2023", "2024"];
+  
   return (
     <ScrollView style={{ flex: 1, padding: 15 }}>
       <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 10 }}>📊 Dashboard</Text>
-      <Text>💵 Faturamento Anual: R$ {faturamento.anual.toFixed(2)}</Text>
+      <Text>💵 Faturamento Anual: R$ {dashboard.anual.toFixed(2)}</Text>
 
-      {/* === GRÁFICO DE FATURAMENTO === */}
+      {/* Faturamento Mensal */}
       <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>📅 Faturamento Mensal</Text>
       <BarChart
-        data={{
-          labels: meses,
-          datasets: [{ data: valores }],
-        }}
+        data={{ labels: meses, datasets: [{ data: valores }] }}
         width={screenWidth}
         height={260}
         yAxisLabel="R$"
@@ -67,35 +65,12 @@ export default function DesempenhoScreen() {
           propsForLabels: { fontSize: 10 },
           propsForBackgroundLines: { strokeDasharray: "" },
         }}
-        showValuesOnTopOfBars={true}
-        fromZero={true}
+        showValuesOnTopOfBars
+        fromZero
         style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
-        onDataPointClick={(data) => {
-          setTooltip({
-            x: data.x,
-            y: data.y,
-            value: data.value,
-          });
-          setTimeout(() => setTooltip(null), 2000);
-        }}
       />
 
-      {tooltip && (
-        <View
-          style={{
-            position: "absolute",
-            left: tooltip.x,
-            top: tooltip.y - 40,
-            backgroundColor: "rgba(0,0,0,0.7)",
-            padding: 6,
-            borderRadius: 6,
-          }}
-        >
-          <Text style={{ color: "#fff", fontWeight: "bold" }}>R$ {tooltip.value.toFixed(2)}</Text>
-        </View>
-      )}
-
-      {/* === GRÁFICO DE PRODUTOS === */}
+      {/* Produtos Mais Vendidos */}
       <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>📦 Produtos Mais Vendidos</Text>
       <LineChart
         data={{
@@ -116,30 +91,36 @@ export default function DesempenhoScreen() {
         }}
         bezier
         style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
-        onDataPointClick={(data) => {
-          setTooltip({
-            x: data.x,
-            y: data.y,
-            value: data.value,
-          });
-          setTimeout(() => setTooltip(null), 2000);
-        }}
       />
 
-      {tooltip && (
-        <View
-          style={{
-            position: "absolute",
-            left: tooltip.x,
-            top: tooltip.y - 40,
-            backgroundColor: "rgba(0,0,0,0.7)",
-            padding: 6,
-            borderRadius: 6,
-          }}
-        >
-          <Text style={{ color: "#fff", fontWeight: "bold" }}>{tooltip.value} unid.</Text>
+      {/* Crescimento por ano */}
+      {anos.map(ano => (
+        <View key={ano}>
+          <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>
+            📈 Crescimento {ano}
+          </Text>
+          <LineChart
+            data={{
+              labels: crescimento[ano]?.meses || [],
+              datasets: [{ data: crescimento[ano]?.valores || [] }],
+            }}
+            width={screenWidth}
+            height={260}
+            yAxisLabel="R$"
+            chartConfig={{
+              backgroundColor: "#fff",
+              backgroundGradientFrom: "#fbd786",
+              backgroundGradientTo: "#f7797d",
+              decimalPlaces: 2,
+              color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+              labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+              propsForDots: { r: "6", strokeWidth: "2", stroke: "#000" },
+            }}
+            bezier
+            style={{ marginVertical: 8, borderRadius: 16, elevation: 3 }}
+          />
         </View>
-      )}
+      ))}
     </ScrollView>
   );
 }
