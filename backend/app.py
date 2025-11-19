@@ -53,6 +53,8 @@ def crescimento_anos():
     anos = [2022, 2023, 2024]
     crescimento_planilhas = {}
 
+    meses_abrev = ["JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ"]
+
     for ano in anos:
         path = f"faturamento_{ano}.xlsx"
         try:
@@ -60,21 +62,21 @@ def crescimento_anos():
             # Converte a coluna mes_venda para datetime
             df_fat['mes_venda'] = pd.to_datetime(df_fat['mes_venda'], format="%Y-%m", errors="coerce")
             df_fat = df_fat.dropna(subset=['mes_venda'])
-            df_fat['ano'] = df_fat['mes_venda'].dt.year
+
+            # Extrai o mês abreviado
+            df_fat['mes_abrev'] = df_fat['mes_venda'].dt.month.apply(lambda x: meses_abrev[x-1])
 
             crescimento_planilhas[ano] = {
-                "meses": df_fat['mes_venda'].dt.strftime("%m/%Y").tolist(),
+                "meses": df_fat['mes_abrev'].tolist(),
                 "valores": df_fat['valor_total'].tolist()
             }
         except FileNotFoundError:
-            # Caso o arquivo não exista
             crescimento_planilhas[ano] = {"meses": [], "valores": []}
         except Exception as e:
             print(f"Erro ao ler faturamento_{ano}.xlsx:", e)
             crescimento_planilhas[ano] = {"meses": [], "valores": []}
 
     return jsonify(crescimento_planilhas), 200
-
 
 @app.route('/dashboard', methods=['GET'])
 def dashboard():
