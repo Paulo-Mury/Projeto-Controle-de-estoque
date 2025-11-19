@@ -1,101 +1,64 @@
 import pandas as pd
-from datetime import datetime
-import pytz
 import os
 
 def gerar_dashboard(df_vendas, df_produtos):
-    tz = pytz.timezone("America/Sao_Paulo")
-    agora = datetime.now(tz)
+    """
+    Gera o JSON do dashboard principal.
+    """
+    # Faturamento anual
+    faturamento_anual = df_vendas['valor_total'].sum() if not df_vendas.empty else 0
 
-    if df_vendas.empty:
-        return {
-            "anual": 0,
-            "mensal": [],
-            "crescimento_anual": [],
-            "produtos": []
-        }
+    # Faturamento mensal
+    if not df_vendas.empty:
+        df_vendas['mes'] = df_vendas['data_venda'].dt.strftime('%m/%Y')
+        faturamento_mensal = df_vendas.groupby('mes')['valor_total'].sum().reset_index()
+        mensal = faturamento_mensal.to_dict(orient='records')
+    else:
+        mensal = []
 
-    # --- Ajuste de datas ---
-    df_vendas['data_venda'] = pd.to_datetime(df_vendas['data_venda'], errors='coerce')
-    df_vendas = df_vendas.dropna(subset=['data_venda'])
-    df_vendas['data_venda'] = df_vendas['data_venda'].dt.tz_localize('UTC').dt.tz_convert(tz)
+    # Produtos mais vendidos
+    if not df_vendas.empty:
+        produtos_vendidos = df_vendas.groupby('produto_id')['quantidade'].sum().reset_index()
+        produtos_vendidos = produtos_vendidos.merge(df_produtos, left_on='produto_id', right_on='id', how='left')
+        produtos = produtos_vendidos[['nome', 'quantidade']].to_dict(orient='records')
+    else:
+        produtos = []
 
-    # ========================
-    # 📌 FATURAMENTO ANUAL TOTAL
-    # ========================
-    faturamento_anual = df_vendas['valor_total'].sum()
-
-    # ========================
-    # 📌 FATURAMENTO POR MÊS
-    # ========================
-    df_vendas['mes'] = df_vendas['data_venda'].dt.strftime('%m/%Y')
-    faturamento_por_mes = (
-        df_vendas.groupby('mes')['valor_total']
-        .sum()
-        .reset_index()
-        .sort_values('mes')
-        .to_dict(orient='records')
-    )
-
-    # ========================
-    # 📌 CRESCIMENTO ANUAL
-    # ========================
-    df_vendas['ano'] = df_vendas['data_venda'].dt.year
-    crescimento_anual = (
-        df_vendas.groupby('ano')['valor_total']
-        .sum()
-        .reset_index()
-        .sort_values("ano")
-        .to_dict(orient="records")
-    )
-
-    # ========================
-    # 📌 PRODUTOS MAIS VENDIDOS
-    # ========================
-    prod_agrupado = (
-        df_vendas.groupby('produto_id')
-        .agg({'quantidade': 'sum', 'valor_total': 'sum'})
-        .reset_index()
-    )
-    df_merged = pd.merge(prod_agrupado, df_produtos, left_on='produto_id', right_on='id', how='left')
-    produtos = (
-        df_merged[['nome', 'quantidade', 'valor_total']]
-        .sort_values('valor_total', ascending=False)
-        .to_dict(orient='records')
-    )
-
-    # ========================
-    # 📌 CRESCIMENTO POR PLANILHA (2022, 2023, 2024)
-    # ========================
-    planilha_path = os.path.join(os.getcwd(), "faturamento.xlsx")
-    crescimento_planilhas = {}
-    try:
-        df_planilha = pd.read_excel(planilha_path)
-        df_planilha["mes_venda"] = pd.to_datetime(df_planilha["mes_venda"], format="%Y-%m", errors="coerce")
-        df_planilha = df_planilha.dropna(subset=["mes_venda"])
-        df_planilha["ano"] = df_planilha["mes_venda"].dt.year
-
-        for ano in [2022, 2023, 2024]:
-            df_ano = df_planilha[df_planilha["ano"] == ano]
-            crescimento_planilhas[ano] = {
-                "meses": df_ano["mes_venda"].dt.strftime("%m/%Y").tolist(),
-                "valores": df_ano["valor_total"].tolist()
-            }
-    except Exception as e:
-        print("Erro ao ler planilha:", e)
-        crescimento_planilhas = {2022: {"meses": [], "valores": []},
-                                2023: {"meses": [], "valores": []},
-                                2024: {"meses": [], "valores": []}}
-
-    # ========================
-    # 📌 RETORNO FINAL
-    # ========================
     return {
         "anual": float(faturamento_anual),
-        "mensal": faturamento_por_mes,
-        "crescimento_anual": crescimento_anual,
-        "produtos": produtos,
-        "crescimento_2022": crescimento_planilhas[2022],
-        "crescimento_2023": crescimento_planilhas[2023],
-        "crescimento_2024": crescimento_planilhas[2024]
+        "mensal": mensal,
+        "produtos": produtos
     }
+
+
+def gerar_crescimento_anos():
+    """
+    Lê a planilha faturamento.xlsx e retorna dados de crescimento de 2022, 2023 e 2024.
+    Retorna um dicionário: {2022: [...], 2023: [...], 2024: [...]}
+    """
+    caminho = os.path.join(os.getcwd(), "faturamento.xlsx")
+    if not os.path.exists(caminho):
+        raise FileNotFoundError(f"{caminho} não encontrado!")
+
+    # Lê a planilha
+    df = pd.read_excel(caminho)
+# Converte a coluna mes_venda para datetime
+    df["mes_venda"] = pd.to_datetime(df["mes_venda"], format="%Y-%m", errors="coerce")
+# Remove linhas com datas inválidas
+    df = df.dropna(subset=["mes_venda"])
+# Cria coluna ano
+    df["ano"] = df["mes_venda"].dt.year
+    anos = [2022, 2023, 2024]
+    resultado = {}
+
+    for ano in anos:
+        df_ano = df[df['ano'] == ano]
+        if df_ano.empty:
+            resultado[ano] = []
+            continue
+        df_ano['mes'] = df_ano['mes_venda'].dt.strftime('%m/%Y')
+        crescimento = df_ano.groupby('mes')['valor_total'].sum().reset_index()
+        crescimento.rename(columns={'valor_total': 'valor_total'}, inplace=True)
+        resultado[ano] = crescimento.to_dict(orient='records')
+
+    return resultado
