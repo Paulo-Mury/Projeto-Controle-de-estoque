@@ -2,9 +2,6 @@ import pandas as pd
 import os
 
 def gerar_dashboard(df_vendas, df_produtos):
-    """
-    Gera o JSON do dashboard principal.
-    """
     # Faturamento anual
     faturamento_anual = df_vendas['valor_total'].sum() if not df_vendas.empty else 0
 
@@ -32,10 +29,6 @@ def gerar_dashboard(df_vendas, df_produtos):
 
 
 def gerar_crescimento_anos():
-    """
-    Lê a planilha faturamento.xlsx e retorna dados de crescimento de 2022, 2023 e 2024.
-    Retorna um dicionário: {2022: [...], 2023: [...], 2024: [...]}
-    """
     caminho = os.path.join(os.getcwd(), "faturamento.xlsx")
     if not os.path.exists(caminho):
         raise FileNotFoundError(f"{caminho} não encontrado!")

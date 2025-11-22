@@ -26,6 +26,155 @@ def get_cursor():
     conn = get_db_connection()
     return conn, conn.cursor()
 
+
+
+# ----- Rotas de login e usuários -----
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    login = data.get('login')
+    senha = data.get('senha')
+
+    conn, cursor = get_cursor()
+    cursor.execute("SELECT senha FROM usuarios WHERE login=%s", (login,))
+    result = cursor.fetchone()
+    cursor.close()
+    conn.close()
+
+    if not result:
+        return jsonify({'error': 'Login ou senha incorreto'}), 401
+
+    hashed_senha = result['senha']
+    if bcrypt.checkpw(senha.encode('utf-8'), hashed_senha.encode('utf-8')):
+        return '', 200
+    else:
+        return jsonify({'error': 'Login ou senha incorreto!'}), 401
+
+@app.route('/usuarios', methods=['GET'])
+def listar_usuarios():
+    conn, cursor = get_cursor()
+    cursor.execute("SELECT login, senha FROM usuarios")
+    resultado = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return jsonify(resultado), 200
+
+@app.route('/cadastrar', methods=['POST'])
+def cadastrar():
+    data = request.get_json()
+    login = data.get('login')
+    senha = data.get('senha')
+
+    conn, cursor = get_cursor()
+    cursor.execute("SELECT * FROM usuarios WHERE login=%s", (login,))
+    if cursor.fetchone():
+        cursor.close()
+        conn.close()
+        return jsonify({'error': 'Login já existente!'}), 400
+
+    hashed_senha = bcrypt.hashpw(senha.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    cursor.execute("INSERT INTO usuarios (login, senha) VALUES (%s, %s)", (login, hashed_senha))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return jsonify({'message': 'Usuário cadastrado com sucesso!'}), 200
+
+@app.route('/usuarios/<login>', methods=['DELETE'])
+def remover_usuario(login):
+    conn, cursor = get_cursor()
+    cursor.execute("DELETE FROM usuarios WHERE login=%s", (login,))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return '', 204
+
+@app.route('/editar-senha', methods=['PUT'])
+def editar_senha():
+    data = request.get_json()
+    login = data.get('login')
+    nova_senha = data.get('novaSenha')
+
+    if not login or not nova_senha:
+        return jsonify({'error': 'Login e nova senha são obrigatórios!'}), 400
+
+    conn, cursor = get_cursor()
+
+    # Verifica se o usuário existe
+    cursor.execute("SELECT * FROM usuarios WHERE login=%s", (login,))
+    usuario = cursor.fetchone()
+
+    if not usuario:
+        cursor.close()
+        conn.close()
+        return jsonify({'error': 'Usuário não encontrado!'}), 404
+
+    # Criptografa nova senha
+    hashed_senha = bcrypt.hashpw(nova_senha.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+    # Atualiza senha
+    cursor.execute("UPDATE usuarios SET senha=%s WHERE login=%s", (hashed_senha, login))
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    return jsonify({'message': 'Senha atualizada com sucesso!'}), 200
+
+# ----- Rotas de produtos -----
+@app.route('/produtos', methods=['POST'])
+def cadastrar_produto():
+    data = request.get_json()
+    nome = data.get('nome')
+    quantidade = data.get('quantidade')
+    preco = float(data.get('preco'))
+
+    if not nome or quantidade is None or preco is None:
+        return jsonify({'error': 'Todos os campos são obrigatórios!'}), 400
+
+    conn, cursor = get_cursor()
+    cursor.execute("INSERT INTO produtos (nome, quantidade, preco) VALUES (%s, %s, %s)",
+                   (nome, quantidade, preco))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return jsonify({'message': 'Produto cadastrado com sucesso!'}), 200
+
+@app.route('/produtos/<int:id>', methods=['DELETE'])
+def remover_produto(id):
+    conn, cursor = get_cursor()
+    cursor.execute("DELETE FROM produtos WHERE id=%s", (id,))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return jsonify({"message": "Produto removido com sucesso!"}), 200
+
+@app.route('/produtos/<int:id>', methods=['PUT'])
+def atualizar_produto(id):
+    data = request.get_json()
+    quantidade = data.get('quantidade')
+    if quantidade is None:
+        return jsonify({'error': 'Quantidade obrigatória'}), 400
+
+    conn, cursor = get_cursor()
+    cursor.execute("UPDATE produtos SET quantidade=%s WHERE id=%s", (quantidade, id))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    return jsonify({'message': 'Quantidade atualizada!'})
+
+@app.route('/produtos', methods=['GET'])
+def listar_produtos():
+    conn, cursor = get_cursor()
+    cursor.execute("SELECT id, nome, quantidade, preco FROM produtos")
+    resultado = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    for item in resultado:
+        item['preco'] = float(item['preco']) if item['preco'] is not None else 0.0
+
+    return jsonify(resultado), 200
+
 # ----- Rotas de dashboard -----
 @app.route('/api/faturamento', methods=['GET'])
 def faturamento():
@@ -95,121 +244,6 @@ def dashboard():
 
     except Exception as e:
         return jsonify({'erro': str(e)}), 500
-
-# ----- Rotas de login e usuários -----
-@app.route('/login', methods=['POST'])
-def login():
-    data = request.get_json()
-    login = data.get('login')
-    senha = data.get('senha')
-
-    conn, cursor = get_cursor()
-    cursor.execute("SELECT senha FROM usuarios WHERE login=%s", (login,))
-    result = cursor.fetchone()
-    cursor.close()
-    conn.close()
-
-    if not result:
-        return jsonify({'error': 'Login ou senha incorreto'}), 401
-
-    hashed_senha = result['senha']
-    if bcrypt.checkpw(senha.encode('utf-8'), hashed_senha.encode('utf-8')):
-        return '', 200
-    else:
-        return jsonify({'error': 'Login ou senha incorreto!'}), 401
-
-@app.route('/usuarios', methods=['GET'])
-def listar_usuarios():
-    conn, cursor = get_cursor()
-    cursor.execute("SELECT login, senha FROM usuarios")
-    resultado = cursor.fetchall()
-    cursor.close()
-    conn.close()
-    return jsonify(resultado), 200
-
-@app.route('/cadastrar', methods=['POST'])
-def cadastrar():
-    data = request.get_json()
-    login = data.get('login')
-    senha = data.get('senha')
-
-    conn, cursor = get_cursor()
-    cursor.execute("SELECT * FROM usuarios WHERE login=%s", (login,))
-    if cursor.fetchone():
-        cursor.close()
-        conn.close()
-        return jsonify({'error': 'Login já existente!'}), 400
-
-    hashed_senha = bcrypt.hashpw(senha.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-    cursor.execute("INSERT INTO usuarios (login, senha) VALUES (%s, %s)", (login, hashed_senha))
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return jsonify({'message': 'Usuário cadastrado com sucesso!'}), 200
-
-@app.route('/usuarios/<login>', methods=['DELETE'])
-def remover_usuario(login):
-    conn, cursor = get_cursor()
-    cursor.execute("DELETE FROM usuarios WHERE login=%s", (login,))
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return '', 204
-
-# ----- Rotas de produtos -----
-@app.route('/produtos', methods=['POST'])
-def cadastrar_produto():
-    data = request.get_json()
-    nome = data.get('nome')
-    quantidade = data.get('quantidade')
-    preco = float(data.get('preco'))
-
-    if not nome or quantidade is None or preco is None:
-        return jsonify({'error': 'Todos os campos são obrigatórios!'}), 400
-
-    conn, cursor = get_cursor()
-    cursor.execute("INSERT INTO produtos (nome, quantidade, preco) VALUES (%s, %s, %s)",
-                   (nome, quantidade, preco))
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return jsonify({'message': 'Produto cadastrado com sucesso!'}), 200
-
-@app.route('/produtos/<int:id>', methods=['DELETE'])
-def remover_produto(id):
-    conn, cursor = get_cursor()
-    cursor.execute("DELETE FROM produtos WHERE id=%s", (id,))
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return jsonify({"message": "Produto removido com sucesso!"}), 200
-
-@app.route('/produtos/<int:id>', methods=['PUT'])
-def atualizar_produto(id):
-    data = request.get_json()
-    quantidade = data.get('quantidade')
-    if quantidade is None:
-        return jsonify({'error': 'Quantidade obrigatória'}), 400
-
-    conn, cursor = get_cursor()
-    cursor.execute("UPDATE produtos SET quantidade=%s WHERE id=%s", (quantidade, id))
-    conn.commit()
-    cursor.close()
-    conn.close()
-    return jsonify({'message': 'Quantidade atualizada!'})
-
-@app.route('/produtos', methods=['GET'])
-def listar_produtos():
-    conn, cursor = get_cursor()
-    cursor.execute("SELECT id, nome, quantidade, preco FROM produtos")
-    resultado = cursor.fetchall()
-    cursor.close()
-    conn.close()
-
-    for item in resultado:
-        item['preco'] = float(item['preco']) if item['preco'] is not None else 0.0
-
-    return jsonify(resultado), 200
 
 # ----- Rotas de vendas -----
 @app.route('/vendas', methods=['POST'])

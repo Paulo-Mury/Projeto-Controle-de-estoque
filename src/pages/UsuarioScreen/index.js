@@ -10,6 +10,15 @@ export default function UsuarioScreen() {
   const [senha, setSenha] = useState("");
   const [usuarios, setUsuarios] = useState([]);
   const flatListRef = useRef(null);
+  const [editModal, setEditModal] = useState(false);
+  const [usuarioEditando, setUsuarioEditando] = useState(null);
+  const [novaSenha, setNovaSenha] = useState("");
+  const abrirModalEditar = (usuario) => {
+  setUsuarioEditando(usuario);
+  setNovaSenha("");
+  setEditModal(true);
+};
+
 
   const SERVER_URL = "https://asc-production.up.railway.app";
 
@@ -85,6 +94,44 @@ export default function UsuarioScreen() {
       },
     ]);
   };
+  const handleEditarSenha = async () => {
+    if (!novaSenha) {
+      Alert.alert("Erro", "Digite a nova senha!");
+      return;
+    }
+
+    try {
+      const res = await fetch(`${SERVER_URL}/editar-senha`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          login: usuarioEditando.login,
+          novaSenha: novaSenha
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        Alert.alert("Erro", data.error || "Falha ao alterar senha.");
+        return;
+      }
+
+      Alert.alert("Sucesso", "Senha atualizada!");
+
+      // Atualiza lista local
+      setUsuarios(usuarios.map(u =>
+        u.login === usuarioEditando.login
+          ? { ...u, senha: novaSenha }
+          : u
+      ));
+
+      setEditModal(false);
+
+    } catch (err) {
+      Alert.alert("Erro", "Falha ao conectar ao servidor.");
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -98,8 +145,10 @@ export default function UsuarioScreen() {
           <View style={styles.item}>
             <View style={styles.info}>
               <Text style={styles.nome}>{item.login}</Text>
-              <Text>Senha: {item.senha}</Text>
             </View>
+            <TouchableOpacity style={styles.editBtn} onPress={() => abrirModalEditar(item)}>
+              <Text style={styles.editText}>✏️</Text>
+             </TouchableOpacity>
             <TouchableOpacity style={styles.deleteBtn} onPress={() => handleRemover(item.login)}>
               <Text style={styles.deleteText}>X</Text>
             </TouchableOpacity>
@@ -131,6 +180,27 @@ export default function UsuarioScreen() {
           <View style={{ height: 8 }} />
           <Button title="Cancelar" color="red" onPress={() => setModalVisible(false)} />
         </View>
+      </Modal>
+      <Modal visible={editModal} animationType="slide">
+      <View style={styles.modal}>
+        <Text style={styles.titulo}>Alterar Senha</Text>
+
+        <Text style={{ marginBottom: 10 }}>
+          Usuário: <Text style={{ fontWeight: "bold" }}>{usuarioEditando?.login}</Text>
+        </Text>
+
+        <TextInput
+          style={styles.input}
+          placeholder="Nova senha"
+          secureTextEntry
+          placeholderTextColor="#807e7e"
+          value={novaSenha}
+          onChangeText={setNovaSenha}
+        />
+        <Button title="Salvar Alteração" onPress={handleEditarSenha} />
+        <View style={{ height: 8 }} />
+        <Button title="Cancelar" color="red" onPress={() => setEditModal(false)} />
+      </View>
       </Modal>
     </View>
   );
@@ -186,4 +256,14 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     color: "black",
   },
+  editBtn: {
+  backgroundColor: "#3498db",
+  padding: 6,
+  borderRadius: 6,
+  marginRight: 6
+  },
+  editText: {
+  color: "white",
+  fontWeight: "bold"
+},
 });

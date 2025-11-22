@@ -50,12 +50,31 @@ export default function DesempenhoScreen() {
   const formatarValor = (v) =>
     Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 
+  // Lista fixa de meses abreviados
+  const nomesMeses = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"];
+
+  // Função universal para extrair mês em qualquer formato
+  const extrairMes = (valor) => {
+    let mesNumero = null;
+
+    if (valor.includes("-")) {
+      mesNumero = valor.split("-")[1];
+    } else if (valor.includes("/")) {
+      const partes = valor.split("/");
+      mesNumero = partes[0].length <= 2 ? partes[0] : partes[1];
+    }
+
+    mesNumero = Number(mesNumero);
+
+    if (!isNaN(mesNumero) && mesNumero >= 1 && mesNumero <= 12) {
+      return nomesMeses[mesNumero - 1];
+    }
+
+    return valor;
+  };
+
   // --- Faturamento Mensal ---
-  const meses = (dashboard?.mensal || []).map((item) => {
-    const date = new Date(item.mes + "-01");
-    if (isNaN(date)) return labelSeguro(item.mes);
-    return date.toLocaleString("pt-BR", { month: "short" }).toUpperCase();
-  });
+  const meses = (dashboard?.mensal || []).map((item) => extrairMes(item.mes));
   const valores = (dashboard?.mensal || []).map((item) =>
     valorSeguro(item.valor_total)
   );
@@ -72,20 +91,19 @@ export default function DesempenhoScreen() {
   const anos = ["2022", "2023", "2024"];
   const dadosCrescimento = anos.map((ano) => {
     const dados = crescimento[ano] || { meses: [], valores: [] };
-    const mesesAbrev = (dados.meses || []).map((m) => {
-      const date = new Date(m + "-01");
-      if (isNaN(date)) return labelSeguro(m);
-      return date.toLocaleString("pt-BR", { month: "short" }).toUpperCase();
-    });
+
+    const mesesAbrev = (dados.meses || []).map((m) => extrairMes(m));
     const valoresFix = (dados.valores || []).map((v) => valorSeguro(v));
+
     if (mesesAbrev.length === 0) mesesAbrev.push("SEM DADOS");
     if (valoresFix.length === 0) valoresFix.push(0);
+
     return { ano, meses: mesesAbrev, valores: valoresFix };
   });
 
   return (
-    <ScrollView style={{ flex: 1, padding: 15 }}>
-      <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 10 }}>
+    <ScrollView style={{ flex: 1, padding: 11 }}>
+      <Text style={{ fontSize: 22, fontWeight: "bold", marginBottom: 10}}>
         📊 Dashboard
       </Text>
 
@@ -97,25 +115,27 @@ export default function DesempenhoScreen() {
       <Text style={{ fontSize: 18, fontWeight: "bold", marginTop: 20 }}>
         📅 Faturamento Mensal
       </Text>
-      <BarChart
+      <LineChart
         data={{ labels: meses, datasets: [{ data: valores }] }}
         width={screenWidth}
         height={260}
         yAxisLabel="R$ "
         fromZero
+        bezier
         style={{
           marginVertical: 8,
-          borderRadius: 16,
+          borderRadius: 10,
           elevation: 3,
-          paddingLeft: 15,
+          paddingRight: 86
         }}
         chartConfig={{
           backgroundColor: "#fff",
-          backgroundGradientFrom: "#d4fc79",
-          backgroundGradientTo: "#96e6a1",
+          backgroundGradientFrom: "#a3cc75ff",
+          backgroundGradientTo: "#7eec16ff",
           decimalPlaces: 2,
           color: (opacity = 1) => `rgba(0,0,0,${opacity})`,
           labelColor: (opacity = 1) => `rgba(0,0,0,${opacity})`,
+          propsForDots: { r: "5", strokeWidth: "2", stroke: "#000", fill: "#fff" },
           formatYLabel: (y) =>
             Number(y).toLocaleString("pt-BR", { minimumFractionDigits: 2 }),
         }}
@@ -159,9 +179,9 @@ export default function DesempenhoScreen() {
             bezier
             style={{
               marginVertical: 8,
-              borderRadius: 16,
+              borderRadius: 8,
               elevation: 3,
-              paddingLeft: 15,
+              
             }}
             chartConfig={{
               backgroundColor: "#fff",
@@ -170,7 +190,7 @@ export default function DesempenhoScreen() {
               decimalPlaces: 0,
               color: (opacity = 1) => `rgba(0,0,0,${opacity})`,
               labelColor: (opacity = 1) => `rgba(0,0,0,${opacity})`,
-              propsForDots: { r: "6", strokeWidth: "2", stroke: "#ff0000", fill: "#fff" },
+              propsForDots: { r: "5", strokeWidth: "2", stroke: "#000000ff", fill: "#fff" },
             }}
             onDataPointClick={(data) => {
               Alert.alert(
@@ -197,7 +217,7 @@ export default function DesempenhoScreen() {
                   marginVertical: 2,
                   borderRadius: 10,
                   elevation: 3,
-                  paddingLeft: 15,
+                  paddingRight: 87
                 }}
                 chartConfig={{
                   backgroundColor: "#fff",
