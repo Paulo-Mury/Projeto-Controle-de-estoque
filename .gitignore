@@ -4,6 +4,7 @@
 node_modules/
 
 #banco de dados
+.env
 
 # Expo
 .expo/
